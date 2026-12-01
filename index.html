@@ -64,6 +64,27 @@ svg.ic{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke
 .brandtxt b{font-size:15px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brandtxt span{font-size:11px;color:var(--muted);font-weight:500;margin-top:1px}
 .appbar .grow{flex:1}
+
+/* 통합포털 돌아가기 버튼 (2026-12-01) */
+.homebtn{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 10px;border-radius:10px;
+  border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--brand-dark);
+  font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;flex:0 0 auto}
+.homebtn:active{background:#d5ece2}
+.homebtn i{font-style:normal;font-size:13px;line-height:1}
+@media (max-width:520px){
+  .homebtn{padding:0;width:34px;height:34px;justify-content:center;gap:0}
+  .homebtn .hlbl{display:none}
+  /* 버튼 한 칸이 늘어도 앱 이름이 잘리지 않게 여백·간격을 조금 줄인다 */
+  .appbar{padding-left:12px;padding-right:12px;gap:6px}
+  .appbar .iconbtn{width:38px;height:38px}
+}
+@media (max-width:430px){
+  /* 통합포털 버튼 자리를 내주고, 좁은 화면에서는 계정 이름 대신 아바타만 보인다
+     (이름·아이디는 계정 화면에서 그대로 확인) */
+  .appbar .accountchip .nm{display:none}
+  .appbar .accountchip{padding:0 7px 0 5px}
+}
+@media print{.homebtn{display:none !important}}
 .iconbtn{
   width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;
   color:var(--ink2);display:grid;place-items:center;padding:0;cursor:pointer;position:relative;
@@ -273,6 +294,30 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.5}
 .ai svg.ic{width:14px;height:14px}
 .ai:disabled{opacity:.55}
 .specchip{font-size:10.5px;font-weight:700;color:var(--brand-dark);background:var(--brand-soft);border-radius:6px;padding:3px 6px;white-space:nowrap}
+
+/* ---------- 농협 발주 체크 · 인앱 카메라 ---------- */
+.nhrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.nhchk{
+  display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;
+  border-radius:11px;padding:8px 11px;font-size:12.5px;font-weight:800;color:var(--ink2);
+  cursor:pointer;line-height:1.2;user-select:none;-webkit-user-select:none;
+}
+.nhchk input{width:18px;height:18px;margin:0;accent-color:var(--brand);flex:0 0 auto}
+.nhchk .nhsub{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.nhchk.on{border-color:var(--brand-line);background:var(--brand-soft);color:var(--brand-dark)}
+.nhchk.on .nhsub{color:#2f6f5f}
+.nhchk input:disabled{cursor:not-allowed}
+.nhnote{flex:1 1 100%;font-size:10.5px;color:var(--muted);line-height:1.4;margin:0}
+.nhnote[hidden]{display:none}
+.pc-mid{flex-wrap:wrap}
+.pc-tags{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}
+.pc-barcode{font-size:10.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.pricechip{font-size:10.5px;font-weight:800;color:#8a5a12;background:var(--amber-soft);border:1px solid #efd9b0;border-radius:6px;padding:3px 6px;white-space:nowrap}
+.matchchip{font-size:10.5px;font-weight:800;color:var(--brand-dark);background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:6px;padding:3px 6px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.shotbtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.shotbtns .btn{min-height:52px;font-size:14px;padding:0 10px}
+.shotbtns .wide{grid-column:1 / -1}
+.shotbtns .btn[hidden]{display:none}
 
 /* ---------- sticky bottom bar ---------- */
 .bar{
@@ -721,6 +766,7 @@ body.locked .authgate{display:block}
       <b>(주)경덕농수산</b>
       <span>거래처 발주</span>
     </div>
+    <a class="homebtn" id="btn-home-portal" href="https://hanseong1007.github.io/?stay=1" title="경덕 통합포털로 돌아가기" aria-label="경덕 통합포털로 돌아가기"><i aria-hidden="true">🏠</i><span class="hlbl">통합포털</span></a>
     <div class="grow"></div>
     <button class="iconbtn syncchip off" id="btn-odsync" type="button" aria-label="기기 간 동기화 상태" title="기기 간 동기화"><span id="odsync-ic">☁️</span><span class="lb" id="odsync-lb">동기화</span></button>
     <button class="accountchip" id="btn-account" type="button" aria-label="내 계정 · 계정 관리">
@@ -746,6 +792,13 @@ body.locked .authgate{display:block}
           <label class="lbl" for="date-input">납품일</label>
           <input class="inp" type="date" id="date-input">
         </div>
+      </div>
+      <div class="nhrow">
+        <label class="nhchk" id="nh-wrap" for="nh-order">
+          <input type="checkbox" id="nh-order">
+          <span><b>농협 발주</b><span class="nhsub">2… 바코드 인식</span></span>
+        </label>
+        <p class="nhnote" id="nh-note" hidden></p>
       </div>
       <div class="storebar">
         <button class="ghost" id="btn-add-store" type="button">
@@ -812,16 +865,16 @@ body.locked .authgate{display:block}
     <section id="pane-photo" role="tabpanel" aria-labelledby="tab-photo" style="display:none;flex-direction:column;gap:10px">
       <div class="card uploadcard">
         <div class="uploadrow">
-          <label class="upbtn" for="file-camera">
+          <button class="upbtn" id="btn-shot-open" type="button">
             <svg class="ic"><use href="#i-camera"/></svg>사진 찍기
-          </label>
+          </button>
           <label class="upbtn alt" for="file-gallery">
             <svg class="ic"><use href="#i-image"/></svg>앨범에서
           </label>
         </div>
         <input type="file" id="file-camera" accept="image/*" capture="environment" style="display:none">
         <input type="file" id="file-gallery" accept="image/*" multiple style="display:none">
-        <p class="hint">매장에서 필요한 물건을 찍고, 품명·수량만 적으면 발주서에 그대로 들어갑니다. 사진은 이 기기 안에만 남습니다.</p>
+        <p class="hint" id="photo-hint">‘사진 찍기’를 누르면 앱 카메라가 바로 열립니다. 찍으면 AI가 라벨의 품명·용량·바코드를 읽어 발주 목록에 담습니다. 사진은 이 기기 안에만 남습니다.</p>
       </div>
       <div class="listhead">
         <span class="cnt" id="photo-count">사진 0장</span>
@@ -1014,6 +1067,7 @@ body.locked .authgate{display:block}
         <input class="inp2" id="set-key" type="password" placeholder="AQ.… 또는 AIza… (aistudio 에서 복사)" autocomplete="off" spellcheck="false">
         <p class="note" id="set-key-state">저장된 키 없음</p>
         <p class="note">키를 넣으면 사진 속 품명·규격·바코드를 자동으로 읽어 채웁니다. AI 스튜디오에서 새로 발급되는 <b>AQ.…</b> 키와 예전 <b>AIza…</b> 키 모두 됩니다. 넣지 않아도 사진 발주와 수동 입력은 그대로 됩니다. 키는 이 브라우저에만 저장되고, 사진을 읽을 때만 구글 서버로 전송됩니다.</p>
+        <label class="keep" style="margin-top:10px"><input type="checkbox" id="set-autoread" checked> 사진을 찍으면 AI가 바로 읽어 발주에 담기</label>
       </div>
       <div class="divider"></div>
       <div class="blockhead"><h3>이 기기에 저장된 것</h3></div>
@@ -1175,6 +1229,39 @@ body.locked .authgate{display:block}
   </div>
 </div>
 
+<!-- in-app camera (사진 찍기 · 라벨 찍어 담기) -->
+<div class="sheet" id="modal-shot" role="dialog" aria-modal="true" aria-labelledby="shot-title">
+  <div class="scrim" data-close="modal-shot"></div>
+  <div class="panel">
+    <div class="panel-head">
+      <div class="grow">
+        <div class="grab"></div>
+        <h2 id="shot-title">사진 찍기</h2>
+        <p id="shot-sub">제품 라벨이 네모 안에 오게 맞춰 주세요.</p>
+      </div>
+      <button class="closex" type="button" data-close="modal-shot" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="panel-body">
+      <div class="scanstage" id="shot-stage">
+        <video id="shot-video" playsinline muted autoplay aria-label="제품 사진 카메라 화면"></video>
+        <div class="scanframe" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div class="scanfb" id="shot-fb">
+          <svg class="ic"><use href="#i-camera"/></svg>
+          <div id="shot-fb-txt">카메라를 준비하는 중…</div>
+        </div>
+        <div class="scanmsg" id="shot-msg" role="status">카메라를 준비하는 중…</div>
+      </div>
+      <div class="shotbtns">
+        <button class="btn primary wide" id="btn-shot-take" type="button"><svg class="ic"><use href="#i-camera"/></svg>촬영</button>
+        <label class="btn soft wide" for="file-camera" id="lbl-shot-file" hidden>앱 카메라로 찍기</label>
+        <label class="btn ghost2 wide" for="file-gallery">앨범에서 고르기</label>
+      </div>
+      <p class="note" id="shot-note">찍은 사진은 이 기기 안에만 남습니다. AI 키를 넣어 두면 라벨의 품명·용량·바코드를 읽어 발주 목록에 바로 담습니다.</p>
+    </div>
+  </div>
+</div>
+<canvas id="shot-canvas" style="display:none"></canvas>
+
 <!-- barcode scanner -->
 <div class="sheet" id="modal-barcode" role="dialog" aria-modal="true" aria-labelledby="bc-title">
   <div class="scrim" data-close="modal-barcode"></div>
@@ -1197,6 +1284,13 @@ body.locked .authgate{display:block}
         </div>
         <div class="scanmsg" id="bc-msg" role="status">카메라를 준비하는 중…</div>
         <div class="scanpill" id="bc-pill" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="nhrow" style="margin:9px 0 0">
+        <label class="nhchk" id="nh-wrap-bc" for="nh-order-bc">
+          <input type="checkbox" id="nh-order-bc">
+          <span><b>농협 발주</b><span class="nhsub">2… 바코드를 농협 발주 바코드로 인식</span></span>
+        </label>
       </div>
 
       <div class="scanphoto">
@@ -1809,7 +1903,10 @@ function syncRecordOf(u){
 }
 function syncLocalDoc(){
   var d = usersDoc(), users = [];
-  d.users.forEach(function(u){ if(u && u.id) users.push(syncRecordOf(u)); });
+  /* 지운 계정(옛 admin 등)은 시트로 다시 올리지 않는다 */
+  var gone = {};
+  deletedIdsOf(d).forEach(function(x){ var n = normId(x); if(n) gone[n] = 1; });
+  d.users.forEach(function(u){ if(u && u.id && !gone[u.id]) users.push(syncRecordOf(u)); });
   var kcat = (CAT.ok && CAT.key) ? CAT.key : (LS.get(SYNC_KCAT_KEY, '') || '');
   return { v:1, updatedAt:'', kcat:kcat, users:users, deletedIds:deletedIdsOf(d) };
 }
@@ -2541,7 +2638,11 @@ function syncSelfHeal(u, pw, force){
     if(!G.carts || typeof G.carts !== 'object' || Object.prototype.toString.call(G.carts) === '[object Array]') G.carts = {};
 
     var s = LS.get(KEY.settings, {});
-    G.settings = { geminiKey: (s && s.geminiKey) ? String(s.geminiKey) : '' };
+    G.settings = {
+      geminiKey: (s && s.geminiKey) ? String(s.geminiKey) : '',
+      autoRead: !(s && s.autoRead === false),
+      nh: (s && s.nh && typeof s.nh === 'object' && !Array.isArray(s.nh)) ? s.nh : {}
+    };
 
     var sid2 = LS.getRaw(KEY.store, '');
     G.storeId = null;
@@ -2653,6 +2754,7 @@ function syncSelfHeal(u, pw, force){
     sel.innerHTML = html;
     var memo = $('#store-memo');
     memo.textContent = G.stores.length ? (G.stores.length + '곳 등록') : '';
+    renderNh();
   }
 
   function renderStoreRows(){
@@ -2847,10 +2949,16 @@ function syncSelfHeal(u, pw, force){
             '<button class="pc-del" type="button" data-pdel="' + esc(p.id) + '" aria-label="사진 빼기"><svg class="ic"><use href="#i-x"/></svg></button>' +
           '</div>' +
           '<div class="pc-mid">' +
-            '<button class="ai" type="button" data-ai="' + esc(p.id) + '"><svg class="ic"><use href="#i-spark"/></svg>' + (p.busy ? '읽는 중' : 'AI 글자 읽기') + '</button>' +
+            '<button class="ai" type="button" data-ai="' + esc(p.id) + '"' + (p.busy ? ' disabled' : '') + '><svg class="ic"><use href="#i-spark"/></svg>' + (p.busy ? '읽는 중' : 'AI 글자 읽기') + '</button>' +
             (p.spec ? '<span class="specchip">' + esc(p.spec) + '</span>' : '') +
+            (p.price ? '<span class="pricechip">' + Number(p.price).toLocaleString('ko-KR') + '원</span>' : '') +
             '<span class="sp"></span>' +
           '</div>' +
+          ((p.barcode || p.matchId) ?
+            '<div class="pc-tags">' +
+              (p.barcode ? '<span class="pc-barcode">' + esc(fmtBarcode(p.barcode)) + '</span>' : '') +
+              (p.matchId ? '<span class="matchchip">✓ ' + esc((itemById(p.matchId) || {}).name || '품목') + ' 품목</span>' : '') +
+            '</div>' : '') +
           '<div class="pc-bot">' +
             '<select class="unit" data-punit="' + esc(p.id) + '" aria-label="단위">' + unitOpts + '</select>' +
             '<span class="sp"></span>' +
@@ -3464,21 +3572,22 @@ function syncSelfHeal(u, pw, force){
       reader.readAsDataURL(file);
     });
   }
-  function addFiles(files){
+  function addFiles(files, opts){
+    opts = opts || {};
     var arr = Array.prototype.slice.call(files || []).filter(function(f){
       return f && /^image\//.test(f.type || '');
     });
-    if(!arr.length){ toast('사진 파일이 아닙니다', true); return; }
+    if(!arr.length){ toast('사진 파일이 아닙니다', true); return Promise.resolve([]); }
     /* 찍은(고른) 순서대로 자리를 먼저 잡아 두고 사진만 채운다 — 여러 장을 한 번에 담아도 순서가 엉키지 않는다 */
     var slots = arr.map(function(){
-      var p = { id: uid('ph'), dataUrl: '', name: '', spec: '', qty: 1, unit: '봉', seq: nextSeq() };
+      var p = { id: uid('ph'), dataUrl: '', name: '', spec: '', barcode: '', price: 0, qty: 1, unit: '봉', seq: nextSeq() };
       G.photos.push(p);
       return p;
     });
-    var done = 0;
-    arr.forEach(function(f, idx){
+    var done = 0, okSlots = [];
+    var jobs = arr.map(function(f, idx){
       var slot = slots[idx];
-      compress(f, 1000).then(function(dataUrl){
+      return compress(f, 1200).then(function(dataUrl){
         slot.dataUrl = dataUrl;
       }, function(){
         toast('사진을 읽지 못했습니다: ' + (f.name || ''), true);
@@ -3486,8 +3595,17 @@ function syncSelfHeal(u, pw, force){
         if(at >= 0) G.photos.splice(at, 1);
       }).then(function(){
         done++;
-        if(done === arr.length){ renderPhotos(); toast(arr.length + '장을 담았습니다'); }
+        if(slot.dataUrl) okSlots.push(slot);
+        if(done === arr.length){
+          renderPhotos();
+          if(!opts.quiet) toast(arr.length + '장을 담았습니다');
+        }
       });
+    });
+    return Promise.all(jobs).then(function(){
+      /* 카메라로 찍은 사진은 AI가 바로 읽는다(설정에서 끌 수 있다) */
+      if(opts.fromCamera && okSlots.length) autoReadQueue(okSlots);
+      return okSlots;
     });
   }
 
@@ -3522,9 +3640,114 @@ function syncSelfHeal(u, pw, force){
       : '저장된 키 없음 — 없이도 사진 발주·수동 입력은 그대로 됩니다';
   }
 
+  /* ============================================================
+     사진 → AI 읽기 (Gemini) — 찍은 라벨·가격표에서 품명·규격·바코드·가격
+     ============================================================ */
+  var GEM_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+
+  function gemPrompt(){
+    return '이 사진은 건어물·견과류 도매상품의 포장 라벨이거나 매대 가격표다. 사진에서 상품 정보를 읽어 JSON만 출력해라. ' +
+      '형식: {"name":"품명","spec":"규격(예: 400g, 1kg)","barcode":"숫자만","price":"가격 숫자만"}. ' +
+      '바코드는 8자리 이상 이어진 숫자다(2로 시작하는 긴 숫자도 바코드다). ' +
+      '읽을 수 없는 값은 빈 문자열로 두고, 설명이나 다른 말은 쓰지 마라.';
+  }
+  function parseGemJson(txt){
+    var t = String(txt == null ? '' : txt).trim();
+    t = t.replace(/^```[a-zA-Z]*\s*/, '').replace(/```\s*$/, '').trim();
+    try{ return JSON.parse(t); }catch(e){}
+    var m = t.match(/\{[\s\S]*\}/);
+    if(m){ try{ return JSON.parse(m[0]); }catch(e2){} }
+    return null;
+  }
+  function gemErrorText(err){
+    var m = (err && err.message) ? String(err.message) : '오류';
+    if(/API key|API_KEY|401|403|ACCESS_TOKEN|UNAUTHENTICATED|PERMISSION_DENIED/i.test(m)) return '키가 올바르지 않습니다(AQ.… · AIza… 모두 됩니다)';
+    if(/quota|rate|429|RESOURCE_EXHAUSTED/i.test(m)) return '무료 사용량 한도 초과 · 잠시 뒤 다시';
+    if(/Failed to fetch|NetworkError|Load failed/i.test(m)) return '네트워크 차단(Chrome 앱으로 열어 주세요)';
+    if(/응답 없음|해석 실패/.test(m)) return '사진에서 글자를 찾지 못했습니다';
+    return m.slice(0, 60);
+  }
+  /* 라벨 사진 한 장 → {name, spec, barcode, price}. 키는 x-goog-api-key 머리글로 보낸다
+     (AQ.… 새 키의 공식 방식이고 AIza… 키도 그대로 된다). 머리글이 브라우저·웹뷰에서
+     막히면(CORS) ?key= 주소 방식으로 한 번 더 시도한다. */
+  function gemReadPhoto(dataUrl){
+    var key = normGemKey(G.settings.geminiKey || '');
+    if(!key) return Promise.reject(new Error('API key 없음'));
+    var base = String(dataUrl || '').split(',')[1] || '';
+    if(!base) return Promise.reject(new Error('사진 없음'));
+    var mime = (String(dataUrl).match(/^data:([^;]+);/) || [,'image/jpeg'])[1];
+    var body = {
+      contents: [{ parts: [ { text: gemPrompt() }, { inlineData: { mimeType: mime, data: base } } ] }],
+      generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
+    };
+    function send(model, viaHeader){
+      var u = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
+      var opt = { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) };
+      if(viaHeader) opt.headers['x-goog-api-key'] = key;
+      else u += '?key=' + encodeURIComponent(key);
+      return fetch(u, opt);
+    }
+    function tryModel(idx, lastErr){
+      if(idx >= GEM_MODELS.length) return Promise.reject(lastErr || new Error('호출 실패'));
+      return send(GEM_MODELS[idx], true).catch(function(){ return send(GEM_MODELS[idx], false); })
+        .then(function(res){
+          return res.json().catch(function(){ return {}; }).then(function(j){
+            if(!res.ok){
+              var msg = (j && j.error && j.error.message) ? j.error.message : ('HTTP ' + res.status);
+              var err = new Error(msg);
+              if(res.status === 404 || res.status === 400 || res.status === 429) return tryModel(idx + 1, err);
+              throw err;
+            }
+            return j;
+          });
+        }, function(netErr){
+          return tryModel(idx + 1, netErr);
+        });
+    }
+    return tryModel(0, null).then(function(j){
+      var txt = '';
+      try{ txt = j.candidates[0].content.parts[0].text || ''; }
+      catch(e){ throw new Error('응답 없음'); }
+      var obj = parseGemJson(txt);
+      if(!obj) throw new Error('해석 실패');
+      return obj;
+    });
+  }
+
+  /* 읽은 값을 사진 카드에 채운다 — 품명·규격·바코드·가격 */
+  function applyLabel(p, obj){
+    if(!p || !obj) return false;
+    var got = false;
+    if(obj.name){ p.name = String(obj.name).trim().slice(0, 80); got = true; }
+    if(obj.spec){ p.spec = String(obj.spec).trim().slice(0, 40); got = true; }
+    var bc = bcDigits(obj.barcode || '');
+    if(bc.length >= 8){ p.barcode = bc; got = true; }
+    var pr = bcDigits(obj.price || '');
+    if(pr) p.price = parseInt(pr, 10) || 0;
+    p.aiAt = Date.now();
+    return got;
+  }
+  function labelLine(p){
+    var out = [];
+    if(p.name) out.push(p.name);
+    if(p.spec) out.push(p.spec);
+    if(p.price) out.push(Number(p.price).toLocaleString('ko-KR') + '원');
+    if(p.barcode) out.push(p.barcode);
+    return out.join(' · ');
+  }
+  /* 이 거래처 품목 중 바코드가 맞는 것 (정확히 하나일 때만) */
+  function photoMatchItem(p){
+    var bc = bcDigits((p && p.barcode) || '');
+    if(!bc) return null;
+    var cand = bcCandidates(bc);
+    if(cand.exact.length === 1) return cand.exact[0];
+    if(!cand.exact.length && cand.group.length === 1) return cand.group[0];
+    return null;
+  }
+  function autoReadOn(){ return G.settings.autoRead !== false; }
+
   function readLabel(pid){
-    var p = null;
-    for(var i=0;i<G.photos.length;i++){ if(G.photos[i].id === pid){ p = G.photos[i]; break; } }
+    var p = photoById(pid);
     if(!p) return;
     var key = normGemKey(G.settings.geminiKey || '');
     if(!key){
@@ -3533,76 +3756,259 @@ function syncSelfHeal(u, pw, force){
       return;
     }
     if(!p.dataUrl){ toast('사진이 없어 읽을 수 없습니다', true); return; }
+    if(p.busy) return;
     p.busy = true; renderPhotos();
-    var base = p.dataUrl.split(',')[1] || '';
-    var cleanKey = key;
-    var mime = (p.dataUrl.match(/^data:([^;]+);/) || [,'image/jpeg'])[1];
-    var prompt = '이 사진은 건어물·견과류 도매상품의 포장 라벨이다. 사진에서 상품 정보를 읽어 JSON만 출력해라. ' +
-      '형식: {"name": "품명", "spec": "규격(예: 400g)", "barcode": "숫자만"}. ' +
-      '읽을 수 없는 값은 빈 문자열로 두고, 설명이나 다른 말은 쓰지 마라.';
-    var body = {
-      contents: [{ parts: [ { text: prompt }, { inline_data: { mime_type: mime, data: base } } ] }],
-      generationConfig: { temperature: 0.1 }
-    };
-    var models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
-    function tryModel(idx, lastErr){
-      if(idx >= models.length){
-        return Promise.reject(lastErr || new Error('호출 실패'));
-      }
-      /* 키는 x-goog-api-key 머리글로 보낸다 — AQ.… 새 키의 공식 방식이고 AIza… 키도 그대로 된다.
-         (예전 ?key= 주소 방식은 AQ.… 키에서 401 로 막히는 사례가 있다.
-          머리글이 브라우저·웹뷰에서 막히면(CORS) 주소 방식으로 한 번 더 시도한다.) */
-      var base = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[idx] + ':generateContent';
-      function send(viaHeader){
-        var opt = { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) };
-        var u = base;
-        if(viaHeader) opt.headers['x-goog-api-key'] = cleanKey;
-        else u += '?key=' + encodeURIComponent(cleanKey);
-        return fetch(u, opt);
-      }
-      return send(true).catch(function(){ return send(false); }).then(function(res){
-        return res.json().catch(function(){ return {}; }).then(function(j){
-          if(!res.ok){
-            var msg = (j && j.error && j.error.message) ? j.error.message : ('HTTP ' + res.status);
-            var err = new Error(msg);
-            if(res.status === 404 || res.status === 400 || res.status === 429){
-              return tryModel(idx + 1, err);
-            }
-            throw err;
-          }
-          return j;
-        });
-      }, function(netErr){
-        if(idx + 1 < models.length) return tryModel(idx + 1, netErr);
-        throw netErr;
-      });
-    }
-    tryModel(0, null).then(function(j){
-      var txt = '';
-      try{
-        txt = j.candidates[0].content.parts[0].text || '';
-      }catch(e){ throw new Error('응답 없음'); }
-      var obj = null;
-      try{ obj = JSON.parse(txt); }
-      catch(e){
-        var m = txt.match(/\{[\s\S]*\}/);
-        if(m){ try{ obj = JSON.parse(m[0]); }catch(e2){} }
-      }
-      if(!obj) throw new Error('해석 실패');
-      if(obj.name) p.name = String(obj.name).trim();
-      if(obj.spec) p.spec = String(obj.spec).trim();
+    gemReadPhoto(p.dataUrl).then(function(obj){
       p.busy = false;
+      var got = applyLabel(p, obj);
+      var m = got ? photoMatchItem(p) : null;
+      p.matchId = m ? m.id : '';
       renderPhotos();
-      toast(p.name ? ('읽었습니다: ' + p.name + (p.spec ? ' ' + p.spec : '')) : '글자를 찾지 못했습니다');
+      if(!got){ toast('사진에서 품명을 찾지 못했습니다 · 품명 칸에 직접 적어 주세요', true); return; }
+      toast('읽었습니다: ' + labelLine(p) + (m ? ' · ' + m.name + ' 품목과 같습니다' : ''));
     }).catch(function(err){
       p.busy = false; renderPhotos();
-      var m = (err && err.message) ? err.message : '오류';
-      if(/API key/i.test(m)) m = 'API 키를 다시 확인해 주세요';
-      else if(/quota|rate|429/i.test(m)) m = '무료 사용량 한도 초과';
-      else if(/Failed to fetch|NetworkError/i.test(m)) m = '네트워크 차단(Chrome 앱으로 열어 주세요)';
-      toast('AI 읽기 실패 (' + m + ') · 직접 적어 주세요', true);
+      toast('AI 읽기 실패 (' + gemErrorText(err) + ') · 직접 적어 주세요', true);
     });
   }
+  /* 사진을 찍으면 저절로 읽기 — 키가 있고 설정이 켜져 있을 때만 */
+  function autoReadPhoto(p, quiet){
+    if(!p || !p.dataUrl || !autoReadOn()) return Promise.resolve(false);
+    if(!normGemKey(G.settings.geminiKey || '')) return Promise.resolve(false);
+    if(p.busy) return Promise.resolve(false);
+    p.busy = true; renderPhotos();
+    return gemReadPhoto(p.dataUrl).then(function(obj){
+      p.busy = false;
+      var got = applyLabel(p, obj);
+      var m = got ? photoMatchItem(p) : null;
+      p.matchId = m ? m.id : '';
+      renderPhotos();
+      if(!got){
+        if(!quiet) toast('사진에서 품명을 못 읽었습니다 · 품명 칸에 직접 적어 주세요', true);
+        return false;
+      }
+      toast('읽었습니다: ' + labelLine(p) + (m ? ' · ' + m.name + ' 품목과 같습니다' : ' · 발주에 담았습니다'));
+      return true;
+    }, function(err){
+      p.busy = false; renderPhotos();
+      if(!quiet) toast('AI 읽기 실패 (' + gemErrorText(err) + ') · 품명 칸에 직접 적어 주세요', true);
+      return false;
+    });
+  }
+  /* 여러 장을 찍었으면 한 장씩 차례로 읽는다(무료 한도 보호) */
+  function autoReadQueue(list){
+    var arr = (list || []).filter(function(p){ return p && p.dataUrl; });
+    var i = 0;
+    function step(){
+      if(i >= arr.length) return Promise.resolve();
+      var p = arr[i++];
+      return autoReadPhoto(p).then(step, step);
+    }
+    return step();
+  }
+
+  /* ============================================================
+     농협 발주 — 거래처 이름에 ‘농협·하나로’가 있으면 저절로 켜지고,
+     2… 바코드를 농협 발주 바코드로 받아 바로 담는다.
+     ============================================================ */
+  function nhAutoName(nm){ return /(농협|하나로|nh|nonghyup)/i.test(String(nm || '')); }
+  function nhIsOn(){
+    if(!G.storeId) return false;
+    var m = (G.settings && G.settings.nh && typeof G.settings.nh === 'object') ? G.settings.nh : {};
+    if(Object.prototype.hasOwnProperty.call(m, G.storeId)) return !!m[G.storeId];
+    return nhAutoName(storeNameById(G.storeId));
+  }
+  function nhIsManual(){ return !!(G.storeId && G.settings && G.settings.nh && Object.prototype.hasOwnProperty.call(G.settings.nh, G.storeId)); }
+  function nhSet(v, silent){
+    if(!G.storeId){ toast('거래처를 먼저 선택해 주세요', true); return; }
+    if(!G.settings) G.settings = {};
+    if(!G.settings.nh || typeof G.settings.nh !== 'object') G.settings.nh = {};
+    G.settings.nh[G.storeId] = !!v;
+    saveSettings();
+    renderNh();
+    if(!silent) toast(v ? '농협 발주 켬 · 2… 바코드를 바로 담습니다' : '농협 발주를 껐습니다');
+  }
+  function renderNh(){
+    var on = nhIsOn();
+    ['nh-order', 'nh-order-bc'].forEach(function(id){
+      var c = document.getElementById(id);
+      if(c){ c.checked = on; c.disabled = !G.storeId; }
+      var w = document.getElementById(id === 'nh-order' ? 'nh-wrap' : 'nh-wrap-bc');
+      if(w) w.classList.toggle('on', on);
+    });
+    var note = document.getElementById('nh-note');
+    if(!note) return;
+    var txt = '';
+    if(!G.storeId) txt = '거래처를 고르면 농협 발주 여부를 정할 수 있습니다';
+    else if(on) txt = (nhAutoName(storeNameById(G.storeId)) && !nhIsManual())
+      ? '거래처 이름에 ‘농협’이 있어 자동으로 켰습니다 · 2… 바코드를 바로 담습니다'
+      : '2… 바코드를 농협 발주 바코드로 인식합니다';
+    note.textContent = txt;
+    note.hidden = !txt;
+  }
+
+  /* ============================================================
+     인앱 카메라 — ‘사진 찍기’에서 갤러리가 아니라 카메라를 바로 연다
+     ============================================================ */
+  var SHOT = { open:false, stream:null, purpose:'photo', code:'', busy:false };
+  function shotEl(id){ return document.getElementById(id); }
+  function shotMsg(txt){ var m = shotEl('shot-msg'); if(m) m.textContent = txt || ''; }
+  function shotFallback(txt){
+    var st = shotEl('shot-stage'); if(st) st.classList.add('off');
+    var f = shotEl('shot-fb-txt');
+    if(f) f.textContent = txt || '카메라를 쓸 수 없습니다. 아래 ‘앱 카메라로 찍기’를 눌러 주세요.';
+    var b = shotEl('btn-shot-take'); if(b){ b.hidden = true; b.style.display = 'none'; }
+    var l = shotEl('lbl-shot-file'); if(l){ l.hidden = false; l.style.display = ''; }
+    shotMsg('');
+  }
+  function shotStop(){
+    if(SHOT.stream){
+      try{ SHOT.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+    }
+    SHOT.stream = null;
+    var v = shotEl('shot-video');
+    if(v){ try{ v.pause(); }catch(e){} v.srcObject = null; }
+  }
+  function shotOpen(opts){
+    opts = opts || {};
+    SHOT.purpose = (opts.purpose === 'nh') ? 'nh' : 'photo';
+    SHOT.code = String(opts.code || '').replace(/\s+/g, '');
+    SHOT.busy = false;
+    var t = shotEl('shot-title'), s = shotEl('shot-sub');
+    if(t) t.textContent = SHOT.purpose === 'nh' ? '라벨 찍어 바로 담기' : '사진 찍기';
+    if(s) s.textContent = SHOT.purpose === 'nh'
+      ? ('바코드 ' + SHOT.code + ' · 상품 라벨이 네모 안에 오게 찍으세요.')
+      : '제품 라벨이 네모 안에 오게 맞춰 주세요.';
+    var st = shotEl('shot-stage'); if(st) st.classList.remove('off');
+    var b = shotEl('btn-shot-take'); if(b){ b.hidden = false; b.style.display = ''; b.disabled = false; }
+    var l = shotEl('lbl-shot-file'); if(l){ l.hidden = true; l.style.display = 'none'; }
+    shotMsg('카메라를 켜는 중…');
+    openSheet('modal-shot');
+    SHOT.open = true;
+    shotStart();
+  }
+  function shotStart(){
+    shotStop();
+    var v = shotEl('shot-video');
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      shotFallback('이 브라우저는 앱 카메라를 지원하지 않습니다. 아래 ‘앱 카메라로 찍기’를 눌러 주세요.');
+      return;
+    }
+    var req;
+    try{
+      req = navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+        audio: false
+      });
+    }catch(e){ shotFallback(); return; }
+    req.then(function(stream){
+      SHOT.stream = stream;
+      if(v){ v.srcObject = stream; var pr = v.play(); if(pr && pr.catch) pr.catch(function(){}); }
+      shotMsg('라벨이 네모 안에 오게 맞추고 ‘촬영’을 누르세요');
+    }, function(err){
+      var n = (err && err.name) || '';
+      var msg = '카메라를 열지 못했습니다. 아래 ‘앱 카메라로 찍기’를 눌러 주세요.';
+      if(n === 'NotAllowedError' || n === 'SecurityError') msg = '카메라 권한이 꺼져 있습니다. 주소창의 자물쇠 → 카메라를 허용으로 바꾸거나, 아래 ‘앱 카메라로 찍기’를 눌러 주세요.';
+      else if(n === 'NotFoundError' || n === 'OverconstrainedError') msg = '이 기기에서 카메라를 찾지 못했습니다. 아래 ‘앱 카메라로 찍기’를 눌러 주세요.';
+      else if(n === 'NotReadableError') msg = '다른 앱이 카메라를 쓰고 있습니다. 그 앱을 닫고 다시 열거나, 아래 ‘앱 카메라로 찍기’를 눌러 주세요.';
+      shotFallback(msg);
+    });
+  }
+  function shotTake(){
+    if(SHOT.busy) return;
+    var v = shotEl('shot-video'), cv = shotEl('shot-canvas');
+    if(!SHOT.stream || !v || !cv || !v.videoWidth){
+      shotFallback('카메라 화면을 아직 받지 못했습니다. 아래 ‘앱 카메라로 찍기’를 눌러 주세요.');
+      return;
+    }
+    var w = v.videoWidth, h = v.videoHeight;
+    var sc = Math.min(1, 1400 / Math.max(w, h));
+    cv.width = Math.max(1, Math.round(w * sc));
+    cv.height = Math.max(1, Math.round(h * sc));
+    var ctx = cv.getContext('2d');
+    ctx.drawImage(v, 0, 0, cv.width, cv.height);
+    SHOT.busy = true;
+    var btn = shotEl('btn-shot-take'); if(btn){ btn.disabled = true; }
+    shotMsg('사진을 저장하는 중…');
+    cv.toBlob(function(blob){
+      if(!blob){
+        SHOT.busy = false; if(btn){ btn.disabled = false; }
+        shotMsg('사진을 만들지 못했습니다 · 다시 찍어 주세요');
+        return;
+      }
+      var file = new File([blob], 'camera-' + Date.now() + '.jpg', { type:'image/jpeg' });
+      shotUse(file);
+    }, 'image/jpeg', 0.92);
+  }
+  function shotUse(file){
+    var purpose = SHOT.purpose, code = SHOT.code;
+    shotStop();
+    closeSheet('modal-shot');
+    SHOT.open = false;
+    if(purpose === 'nh'){
+      compress(file, 1200).then(function(dataUrl){
+        shotNhApply(dataUrl, code);
+      }, function(){
+        toast('사진을 읽지 못했습니다 · 다시 찍어 주세요', true);
+        setTimeout(function(){ bcOpen('catalog'); }, 260);
+      });
+      return;
+    }
+    addFiles([file], { fromCamera:true, quiet:true }).then(function(slots){
+      if(!slots || !slots.length) return;
+      setTab('photo');
+    });
+  }
+  /* 농협 2… 바코드 + 라벨 사진 → 품목을 만들어 바로 담는다 */
+  function nhAddItem(name, spec, barcode, price){
+    var bc = bcDigits(barcode || '');
+    var it = null;
+    for(var i=0;i<G.items.length;i++){
+      if(bc && bcMatchBarcode(bc, G.items[i].barcode)){ it = G.items[i]; break; }
+    }
+    if(it){
+      if(!it.spec && spec) it.spec = spec;
+    } else {
+      it = { id: uid('it'), name: name, spec: spec, barcode: bc, cat:'기타', unit:'봉', sample:false };
+      var pr = parseInt(String(price || '').replace(/\D/g, ''), 10);
+      if(pr > 0) it.price = pr;
+      G.items.push(it);
+    }
+    saveItems();
+    var prev = G.cart[it.id];
+    var qty = ((prev && prev.qty) ? prev.qty : 0) + 1;
+    G.cart[it.id] = { qty: qty, unit: (prev && prev.unit) || it.unit || '봉', seq: (prev && prev.seq > 0) ? prev.seq : nextSeq() };
+    renderCatalog(); renderItemRows(); renderBar();
+    return { item: it, qty: qty, unit: G.cart[it.id].unit };
+  }
+  function shotNhApply(dataUrl, code){
+    var key = normGemKey(G.settings.geminiKey || '');
+    if(!G.storeId){ toast('거래처를 먼저 선택해 주세요', true); return; }
+    if(!key){
+      toast('설정 ⚙︎에서 Gemini 키를 넣으면 라벨을 읽어 이름까지 채웁니다', true);
+      setTimeout(function(){ bcOpen('catalog'); bcNewItem(code); }, 300);
+      return;
+    }
+    toast('라벨을 읽는 중…');
+    gemReadPhoto(dataUrl).then(function(obj){
+      var nm = (obj && obj.name) ? String(obj.name).trim() : '';
+      var sp = (obj && obj.spec) ? String(obj.spec).trim() : '';
+      var bc = (bacode2(code) || bcDigits((obj && obj.barcode) || ''));
+      var price = bcDigits((obj && obj.price) || '');
+      if(!nm){
+        toast('라벨에서 품명을 못 읽었습니다 · 품명만 직접 넣어 주세요', true);
+        setTimeout(function(){ bcOpen('catalog'); bcNewItem(code); }, 300);
+        return;
+      }
+      var r = nhAddItem(nm, sp, bc || bcDigits((obj && obj.barcode) || ''), price);
+      toast('농협 품목 담김: ' + nm + (sp ? ' ' + sp : '') + ' · 현재 ' + r.qty + r.unit);
+    }).catch(function(err){
+      toast('AI 읽기 실패 (' + gemErrorText(err) + ') · 품명만 직접 넣어 주세요', true);
+      setTimeout(function(){ bcOpen('catalog'); bcNewItem(code); }, 300);
+    });
+  }
+  /* 스캔한 2… 바코드를 먼저 살리고, 없으면 라벨에서 읽은 바코드를 쓴다 */
+  function bacode2(code){ var c = bcDigits(code); return c.charAt(0) === '2' ? c : ''; }
 
   /* ---------------- barcode scanner ---------------- */
   var BC_FORMATS = ['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code'];
@@ -3965,9 +4371,9 @@ function syncSelfHeal(u, pw, force){
   function bcPhotoNext(){
     return (SCAN.mode !== 'item' && !SCAN.stream);
   }
-  function bcActs(list){
+  function bcActs(list, noPhoto){
     var out = [];
-    if(bcPhotoNext()) out.push({ label:'📷 다음 바코드 찍기', cls:'btn primary full', for:'bc-file' });
+    if(!noPhoto && bcPhotoNext()) out.push({ label:'📷 다음 바코드 찍기', cls:'btn primary full', for:'bc-file' });
     return out.concat(list || []);
   }
   function bcResumeMsg(){
@@ -4179,6 +4585,26 @@ function syncSelfHeal(u, pw, force){
       return;
     }
 
+    /* 농협 발주: 2… 바코드는 등록된 품목이 없어도 ‘미등록’으로 막지 않고 바로 담을 길을 준다 */
+    if(nhIsOn() && bcDigits(code).charAt(0) === '2'){
+      SCAN.other = null;
+      bcBeep(760); bcBuzz();
+      bcShowHit({
+        kind: 'nh',
+        name: '농협 2… 바코드',
+        sub: '등록된 품목이 없습니다 · 라벨을 찍으면 품명·용량을 읽어 바로 담습니다',
+        code: code,
+        acts: bcActs([
+          { label:'📷 라벨 찍어 바로 담기', cls:'btn primary full', act:'nhshot' },
+          { label:'품명 직접 넣어 등록', cls:'btn soft', act:'nhform' },
+          { label:'닫기', cls:'btn ghost2', act:'close' }
+        ], true)
+      });
+      bcPill('농협 2… 바코드 ' + code, 'warn');
+      bcSetMsg('농협 발주 · 라벨을 찍으면 품명·용량까지 읽어 바로 담습니다');
+      return;
+    }
+
     SCAN.other = null;
     bcBeep(660); bcBuzz();
     bcShowHit({
@@ -4238,6 +4664,17 @@ function syncSelfHeal(u, pw, force){
       ])
     });
     bcSetMsg(e.storeName + ' 품목을 이 거래처에 등록했습니다' + (next2 ? ' · ‘📷 다음 바코드 찍기’로 이어서 찍으세요' : ' · 계속 스캔합니다'));
+  }
+
+  /* 농협 2… 바코드를 찍었을 때: 바코드 창을 닫고 인앱 카메라로 라벨을 찍게 한다 */
+  function bcNhShot(){
+    var code = bcDigits(SCAN.lastCode || '');
+    if(!G.storeId){ toast('거래처를 먼저 선택해 주세요', true); return; }
+    if(!code) return;
+    bcStopAll();
+    SCAN.open = false;
+    closeSheet('modal-barcode');
+    setTimeout(function(){ shotOpen({ purpose:'nh', code: code }); }, 260);
   }
 
   function bcNewItem(code){
@@ -4487,7 +4924,10 @@ function syncSelfHeal(u, pw, force){
     if(id === 'modal-stores') renderStoreRows();
     if(id === 'modal-items'){ renderItemsHeader(); renderCopySelect(); renderItemRows(); }
     if(id === 'modal-history') renderHistory();
-    if(id === 'modal-settings'){ $('#set-key').value = storedGemKey(); renderKeyState(); renderStorageInfo(); renderAccount(); }
+    if(id === 'modal-settings'){
+      $('#set-key').value = storedGemKey(); renderKeyState(); renderStorageInfo(); renderAccount();
+      var ar = $('#set-autoread'); if(ar) ar.checked = G.settings.autoRead !== false;
+    }
     if(id === 'modal-account') renderAccount();
     if(id === 'modal-users'){ if(!isAdmin()){ closeSheet('modal-users'); toast('관리자만 사용자 관리에 들어갈 수 있습니다', true); return; } renderUsers(); }
   }
@@ -4495,6 +4935,7 @@ function syncSelfHeal(u, pw, force){
     var el = document.getElementById(id || openId);
     if(el && el.id === 'modal-bc-pick'){ bcPickDone(true); return; }
     if(el && el.id === 'modal-barcode') bcStopAll();
+    if(el && el.id === 'modal-shot'){ shotStop(); SHOT.open = false; }
     if(el) el.classList.remove('open');
     if(openId === (id || openId)){ openId = null; }
     if(!document.querySelector('.sheet.open')){
@@ -4883,11 +5324,21 @@ function syncSelfHeal(u, pw, force){
 
     // photo inputs
     $('#file-camera').addEventListener('change', function(){
-      addFiles(this.files); this.value = '';
+      var fs = this.files; this.value = '';
+      addFiles(fs, { fromCamera:true });
     });
     $('#file-gallery').addEventListener('change', function(){
-      addFiles(this.files); this.value = '';
+      var fs = this.files; this.value = '';
+      addFiles(fs, {}).then(function(slots){
+        if(slots && slots.length) setTab('photo');
+      });
     });
+    // 사진 찍기 → 인앱 카메라
+    $('#btn-shot-open').addEventListener('click', function(){ shotOpen({ purpose:'photo' }); });
+    $('#btn-shot-take').addEventListener('click', shotTake);
+    // 농협 발주 체크 (거래처 카드 · 바코드 창 두 곳이 같은 값을 본다)
+    $('#nh-order').addEventListener('change', function(){ nhSet(this.checked); });
+    $('#nh-order-bc').addEventListener('change', function(){ nhSet(this.checked); });
 
     var plist = $('#photo-list');
     plist.addEventListener('click', function(e){
@@ -5034,6 +5485,11 @@ function syncSelfHeal(u, pw, force){
 
     // settings
     $('#btn-settings').addEventListener('click', function(){ openSheet('modal-settings'); });
+    $('#set-autoread').addEventListener('change', function(){
+      G.settings.autoRead = !!this.checked;
+      saveSettings();
+      toast(this.checked ? '사진을 찍으면 AI가 바로 읽습니다' : '사진을 찍어도 AI가 저절로 읽지 않습니다');
+    });
     $('#btn-key-save').addEventListener('click', function(){
       var v = normGemKey($('#set-key').value || '');
       if(v && !looksLikeGemKey(v)){ toast('키 모양이 아닙니다. AQ.… 또는 AIza… 로 시작하는 값을 넣어 주세요', true); return; }
@@ -5135,6 +5591,8 @@ function syncSelfHeal(u, pw, force){
       if(act === 'done'){ bcFinish(); return; }
       if(act === 'new'){ bcNewItem(); return; }
       if(act === 'adopt'){ bcAdoptOther(); return; }
+      if(act === 'nhshot'){ bcNhShot(); return; }
+      if(act === 'nhform'){ bcNewItem(); return; }
       if(act === 'close'){ closeSheet('modal-barcode'); return; }
     });
     $('#btn-bc-done').addEventListener('click', bcFinish);
@@ -5180,6 +5638,10 @@ function syncSelfHeal(u, pw, force){
     });
     document.addEventListener('visibilitychange', function(){
       if(!document.hidden && !document.body.classList.contains('locked')) syncSessionAccount();
+      if(SHOT.open){
+        if(document.hidden) shotStop();
+        else if(!SHOT.busy && !SHOT.stream) shotStart();
+      }
       if(!SCAN.open) return;
       if(document.hidden){
         bcStopCamera();
