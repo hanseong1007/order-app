@@ -2938,6 +2938,9 @@ function syncSelfHeal(u, pw, force){
     }
     box.innerHTML = G.photos.map(function(p){
       var unitOpts = UNITS.map(function(u){ return '<option' + (u === p.unit ? ' selected' : '') + '>' + u + '</option>'; }).join('');
+      var mItem = p.matchId ? itemById(p.matchId) : null;
+      var mCart = p.matchId ? G.cart[p.matchId] : null;
+      var merged = !!(mItem && mCart && mCart.qty > 0);
       var thumb = p.dataUrl
         ? '<img class="thumb" src="' + p.dataUrl + '" alt="">'
         : '<div class="thumb ph"><svg class="ic"><use href="#i-image"/></svg></div>';
@@ -2954,19 +2957,22 @@ function syncSelfHeal(u, pw, force){
             (p.price ? '<span class="pricechip">' + Number(p.price).toLocaleString('ko-KR') + '원</span>' : '') +
             '<span class="sp"></span>' +
           '</div>' +
-          ((p.barcode || p.matchId) ?
+          ((p.barcode || (p.matchId && !merged)) ?
             '<div class="pc-tags">' +
               (p.barcode ? '<span class="pc-barcode">' + esc(fmtBarcode(p.barcode)) + '</span>' : '') +
-              (p.matchId ? '<span class="matchchip">✓ ' + esc((itemById(p.matchId) || {}).name || '품목') + ' 품목</span>' : '') +
+              ((p.matchId && !merged) ? '<span class="matchchip">✓ ' + esc((itemById(p.matchId) || {}).name || '품목') + ' 품목</span>' : '') +
             '</div>' : '') +
           '<div class="pc-bot">' +
-            '<select class="unit" data-punit="' + esc(p.id) + '" aria-label="단위">' + unitOpts + '</select>' +
-            '<span class="sp"></span>' +
-            '<div class="stepper">' +
-              '<button class="stepb" type="button" data-pdec="' + esc(p.id) + '" aria-label="수량 줄이기"><svg class="ic"><use href="#i-minus"/></svg></button>' +
-              '<input class="qty" type="number" inputmode="numeric" min="0" max="9999" step="1" value="' + (p.qty||0) + '" data-pqty="' + esc(p.id) + '" aria-label="수량">' +
-              '<button class="stepb" type="button" data-pinc="' + esc(p.id) + '" aria-label="수량 늘리기"><svg class="ic"><use href="#i-plus"/></svg></button>' +
-            '</div>' +
+            (merged
+              ? '<span class="matchchip">✓ ' + esc(mItem.name) + (mItem.spec ? ' ' + esc(mItem.spec) : '') + ' · 발주에 담김 ' + mCart.qty + esc(mCart.unit || mItem.unit || '봉') + '</span><span class="sp"></span>' +
+                '<button class="linkbtn muted" type="button" data-punmerge="' + esc(p.id) + '">사진 줄로</button>'
+              : '<select class="unit" data-punit="' + esc(p.id) + '" aria-label="단위">' + unitOpts + '</select>' +
+                '<span class="sp"></span>' +
+                '<div class="stepper">' +
+                  '<button class="stepb" type="button" data-pdec="' + esc(p.id) + '" aria-label="수량 줄이기"><svg class="ic"><use href="#i-minus"/></svg></button>' +
+                  '<input class="qty" type="number" inputmode="numeric" min="0" max="9999" step="1" value="' + (p.qty||0) + '" data-pqty="' + esc(p.id) + '" aria-label="수량">' +
+                  '<button class="stepb" type="button" data-pinc="' + esc(p.id) + '" aria-label="수량 늘리기"><svg class="ic"><use href="#i-plus"/></svg></button>' +
+                '</div>') +
           '</div>' +
         '</div>' +
       '</article>';
@@ -3735,6 +3741,21 @@ function syncSelfHeal(u, pw, force){
     if(p.barcode) out.push(p.barcode);
     return out.join(' · ');
   }
+  /* 사진에서 읽은 바코드가 이 거래처 품목과 같으면, 같은 품목이 두 줄로 나가지 않게
+     그 품목의 발주 수량으로 옮겨 담는다. (사진은 첨부 사진으로는 그대로 남는다) */
+  function photoMergeItem(p, it){
+    if(!p || !it) return 0;
+    var prev = G.cart[it.id];
+    /* 이미 이 품목으로 옮겨 담은 사진을 다시 읽은 경우에는 수량을 또 늘리지 않는다 */
+    if(!(p.qty > 0) && p.matchId === it.id && prev && prev.qty > 0) return prev.qty;
+    var add = Math.max(1, parseInt(p.qty, 10) || 1);
+    var qty = ((prev && prev.qty) ? prev.qty : 0) + add;
+    G.cart[it.id] = { qty: qty, unit: (prev && prev.unit) || it.unit || '봉', seq: (prev && prev.seq > 0) ? prev.seq : nextSeq() };
+    p.qty = 0;
+    p.matchId = it.id;
+    saveCarts();
+    return qty;
+  }
   /* 이 거래처 품목 중 바코드가 맞는 것 (정확히 하나일 때만) */
   function photoMatchItem(p){
     var bc = bcDigits((p && p.barcode) || '');
@@ -3762,10 +3783,11 @@ function syncSelfHeal(u, pw, force){
       p.busy = false;
       var got = applyLabel(p, obj);
       var m = got ? photoMatchItem(p) : null;
-      p.matchId = m ? m.id : '';
-      renderPhotos();
+      var bq = m ? photoMergeItem(p, m) : 0;
+      if(!m) p.matchId = '';
+      renderPhotos(); renderBar();
       if(!got){ toast('사진에서 품명을 찾지 못했습니다 · 품명 칸에 직접 적어 주세요', true); return; }
-      toast('읽었습니다: ' + labelLine(p) + (m ? ' · ' + m.name + ' 품목과 같습니다' : ''));
+      toast('읽었습니다: ' + labelLine(p) + (m ? ' · ' + m.name + ' 품목에 ' + bq + (G.cart[m.id].unit || '봉') + ' 담았습니다' : ''));
     }).catch(function(err){
       p.busy = false; renderPhotos();
       toast('AI 읽기 실패 (' + gemErrorText(err) + ') · 직접 적어 주세요', true);
@@ -3781,13 +3803,15 @@ function syncSelfHeal(u, pw, force){
       p.busy = false;
       var got = applyLabel(p, obj);
       var m = got ? photoMatchItem(p) : null;
-      p.matchId = m ? m.id : '';
-      renderPhotos();
+      var bq = m ? photoMergeItem(p, m) : 0;
+      if(!m) p.matchId = '';
+      renderPhotos(); renderBar();
       if(!got){
         if(!quiet) toast('사진에서 품명을 못 읽었습니다 · 품명 칸에 직접 적어 주세요', true);
         return false;
       }
-      toast('읽었습니다: ' + labelLine(p) + (m ? ' · ' + m.name + ' 품목과 같습니다' : ' · 발주에 담았습니다'));
+      toast(m ? ('읽었습니다: ' + labelLine(p) + ' · ' + m.name + ' 품목에 ' + bq + (G.cart[m.id].unit || '봉') + ' 담았습니다')
+              : ('읽었습니다: ' + labelLine(p) + ' · 발주에 담았습니다'));
       return true;
     }, function(err){
       p.busy = false; renderPhotos();
@@ -5324,11 +5348,13 @@ function syncSelfHeal(u, pw, force){
 
     // photo inputs
     $('#file-camera').addEventListener('change', function(){
-      var fs = this.files; this.value = '';
+      var fs = Array.prototype.slice.call(this.files || []);   /* 비우기 전에 목록을 떼어 둔다 */
+      this.value = '';
       addFiles(fs, { fromCamera:true });
     });
     $('#file-gallery').addEventListener('change', function(){
-      var fs = this.files; this.value = '';
+      var fs = Array.prototype.slice.call(this.files || []);
+      this.value = '';
       addFiles(fs, {}).then(function(slots){
         if(slots && slots.length) setTab('photo');
       });
@@ -5362,6 +5388,22 @@ function syncSelfHeal(u, pw, force){
       }
       var ai = e.target.closest('[data-ai]');
       if(ai){ readLabel(ai.getAttribute('data-ai')); return; }
+      var un = e.target.closest('[data-punmerge]');
+      if(un){
+        var bp = photoById(un.getAttribute('data-punmerge'));
+        if(bp){
+          var itm = bp.matchId ? itemById(bp.matchId) : null;
+          var cc = bp.matchId ? G.cart[bp.matchId] : null;
+          if(itm && cc){
+            var left = Math.max(0, cc.qty - 1);
+            if(left > 0) cc.qty = left; else delete G.cart[itm.id];
+          }
+          bp.qty = 1;
+          saveCarts(); renderPhotos(); renderCatalog(); renderBar();
+          toast('사진 줄로 되돌렸습니다 · 수량은 사진 칸에서 고치세요');
+        }
+        return;
+      }
     });
     plist.addEventListener('input', function(e){
       var nm = e.target.closest('[data-pname]');
