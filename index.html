@@ -4017,14 +4017,14 @@ function syncSelfHeal(u, pw, force){
     gemReadPhoto(dataUrl).then(function(obj){
       var nm = (obj && obj.name) ? String(obj.name).trim() : '';
       var sp = (obj && obj.spec) ? String(obj.spec).trim() : '';
-      var bc = (bacode2(code) || bcDigits((obj && obj.barcode) || ''));
+      var bc = (nhScanCode(code) || bcDigits((obj && obj.barcode) || ''));
       var price = bcDigits((obj && obj.price) || '');
       if(!nm){
         toast('라벨에서 품명을 못 읽었습니다 · 품명만 직접 넣어 주세요', true);
         setTimeout(function(){ bcOpen('catalog'); bcNewItem(code); }, 300);
         return;
       }
-      var r = nhAddItem(nm, sp, bc || bcDigits((obj && obj.barcode) || ''), price);
+      var r = nhAddItem(nm, sp, bc, price);
       toast('농협 품목 담김: ' + nm + (sp ? ' ' + sp : '') + ' · 현재 ' + r.qty + r.unit);
     }).catch(function(err){
       toast('AI 읽기 실패 (' + gemErrorText(err) + ') · 품명만 직접 넣어 주세요', true);
@@ -4032,7 +4032,7 @@ function syncSelfHeal(u, pw, force){
     });
   }
   /* 스캔한 2… 바코드를 먼저 살리고, 없으면 라벨에서 읽은 바코드를 쓴다 */
-  function bacode2(code){ var c = bcDigits(code); return c.charAt(0) === '2' ? c : ''; }
+  function nhScanCode(code){ var c = bcDigits(code); return c.charAt(0) === '2' ? c : ''; }
 
   /* ---------------- barcode scanner ---------------- */
   var BC_FORMATS = ['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code'];
