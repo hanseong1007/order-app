@@ -5350,11 +5350,15 @@ function syncSelfHeal(u, pw, force){
     $('#file-camera').addEventListener('change', function(){
       var fs = Array.prototype.slice.call(this.files || []);   /* 비우기 전에 목록을 떼어 둔다 */
       this.value = '';
-      addFiles(fs, { fromCamera:true });
+      if(SHOT.open) closeSheet('modal-shot');
+      addFiles(fs, { fromCamera:true }).then(function(slots){
+        if(slots && slots.length) setTab('photo');
+      });
     });
     $('#file-gallery').addEventListener('change', function(){
       var fs = Array.prototype.slice.call(this.files || []);
       this.value = '';
+      if(SHOT.open) closeSheet('modal-shot');
       addFiles(fs, {}).then(function(slots){
         if(slots && slots.length) setTab('photo');
       });
