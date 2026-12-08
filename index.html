@@ -514,6 +514,7 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.5}
 }
 .scanpill.on{opacity:1;transform:translate(-50%,0)}
 .scanpill.warn{background:rgba(122,72,8,.92);color:#fff6e6}
+.scanpill.ret{background:rgba(176,58,48,.94);color:#fff}
 .scanstage.off .scanpill{display:none}
 .bcadded{margin-top:11px;border:1px solid var(--line);border-radius:13px;background:#fff;overflow:hidden}
 .bcadded .bh{display:flex;align-items:center;gap:6px;padding:9px 11px;background:#f7faf8;border-bottom:1px solid var(--line2);font-size:12px;font-weight:800;color:var(--brand-dark)}
@@ -674,6 +675,62 @@ body.locked .authgate{display:block}
   max-height:96px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 
+/* ---------- 발주 / 반품 구분 (2026-12-08) ---------- */
+.modebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:1px 0 2px}
+.modesw{display:inline-flex;flex:0 0 auto;gap:3px;padding:4px;border-radius:12px;background:#e6ebe8}
+.msb{
+  min-height:36px;padding:0 15px;border:0;border-radius:9px;background:transparent;
+  color:#5d6d66;font-size:13px;font-weight:800;cursor:pointer;letter-spacing:-.01em;
+}
+.msb.on{background:var(--brand-dark);color:#fff}
+.msb.ret:not(.on){color:#a9574f}
+.msb.ret.on{background:var(--danger);color:#fff}
+.modehint{flex:1 1 110px;min-width:0;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.35}
+.modehint.ret{color:var(--danger)}
+.modecnt{
+  flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--danger);
+  background:#fdf1f0;border:1px solid #f2d3d0;border-radius:999px;padding:5px 9px;white-space:nowrap;
+}
+.modecnt[hidden]{display:none}
+.retb{
+  display:inline-block;font-size:10.5px;font-weight:800;line-height:1.1;color:#fff;
+  background:var(--danger);border-radius:5px;padding:3px 6px;white-space:nowrap;vertical-align:middle;
+}
+.item.ret.on{border-color:#f0cdc9;background:linear-gradient(180deg,#fdf7f6,#fff)}
+.item.ret .stepb{color:var(--danger)}
+.item.ret .stepb:active{background:#fbe9e7}
+.item.ret .qty{color:var(--danger)}
+.item.ret .unit{border-color:#f0cdc9}
+.oq{
+  flex:0 0 auto;margin-left:auto;align-self:center;white-space:nowrap;
+  font-size:10.5px;font-weight:800;line-height:1;padding:4px 7px;border-radius:999px;border:1px solid var(--line);
+  background:#f2f5f3;color:#5d6d66;
+}
+.oq.r{background:#fdf1f0;border-color:#f5d7d3;color:var(--danger)}
+.oq.n{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-dark)}
+.item .oq + .lastb{margin-left:6px}
+.item .lastb.retlast{background:#fdf1f0;color:var(--danger)}
+.stable tr.sechead td{
+  padding:8px 6px 6px;font-size:11.5px;font-weight:800;color:var(--ink2);background:#f7faf8;
+  border-top:1px solid var(--line);letter-spacing:-.01em;
+}
+.stable tr.sechead.ret td{color:var(--danger);background:#fdf7f6}
+.bcmodesw{margin:0 0 8px}
+.bcmodesw .msb{min-height:34px;padding:0 13px;font-size:12.5px}
+.rtog{
+  flex:0 0 auto;min-height:30px;padding:0 9px;border-radius:8px;border:1px solid var(--line);
+  background:#fff;color:#6b7a73;font-size:11px;font-weight:800;cursor:pointer;
+}
+.rtog.on{background:var(--danger);border-color:var(--danger);color:#fff}
+.pc-retline{display:flex;align-items:center;gap:6px;margin-top:6px}
+.torchbtn{
+  position:absolute;right:10px;top:10px;z-index:2;width:40px;height:40px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.35);background:rgba(11,22,18,.42);color:#fff;
+  display:none;place-items:center;padding:0;cursor:pointer;backdrop-filter:blur(3px);
+}
+.torchbtn.on{display:grid;background:rgba(255,214,102,.92);color:#3b2c00;border-color:rgba(255,214,102,.9)}
+.torchbtn svg.ic{width:19px;height:19px}
+
 @media (max-width:380px){
   .accountchip{max-width:90px;padding-right:7px}
   .appbar{gap:8px}
@@ -727,6 +784,7 @@ body.locked .authgate{display:block}
     <symbol id="i-arrow" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
     <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M4 5v14M7.5 5v14M11 5v10M14.5 5v14M18 5v10M21 5v14"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><polygon points="13 2 4 14 11 14 10 22 20 9 13 9 13 2"/></symbol>
   </defs>
 </svg>
 
@@ -836,6 +894,14 @@ body.locked .authgate{display:block}
           <button class="scanbtn" id="btn-scan-catalog" type="button" aria-label="바코드 스캔">
             <svg class="ic"><use href="#i-barcode"/></svg>바코드 스캔
           </button>
+        </div>
+        <div class="modebar" id="mode-bar">
+          <div class="modesw" id="mode-sw" role="group" aria-label="담기 구분">
+            <button class="msb on" id="msb-order" type="button" data-mode="order" aria-pressed="true">발주</button>
+            <button class="msb ret" id="msb-ret" type="button" data-mode="ret" aria-pressed="false">반품</button>
+          </div>
+          <span class="modehint" id="mode-hint">담는 품목이 발주서에 들어갑니다</span>
+          <span class="modecnt" id="mode-cnt" hidden></span>
         </div>
         <div class="pills" id="pills" role="group" aria-label="카테고리"></div>
         <div class="onlybar" id="only-bar" hidden>
@@ -1284,6 +1350,14 @@ body.locked .authgate{display:block}
         </div>
         <div class="scanmsg" id="bc-msg" role="status">카메라를 준비하는 중…</div>
         <div class="scanpill" id="bc-pill" role="status" aria-live="polite"></div>
+        <button class="torchbtn" id="bc-torch" type="button" aria-label="손전등" aria-pressed="false">
+          <svg class="ic"><use href="#i-bolt"/></svg>
+        </button>
+      </div>
+
+      <div class="modesw bcmodesw" id="bc-mode-sw" role="group" aria-label="스캔한 품목을 어디에 담을까요">
+        <button class="msb on" id="bmode-order" type="button" data-bcmode="order" aria-pressed="true">발주로 담기</button>
+        <button class="msb ret" id="bmode-ret" type="button" data-bcmode="ret" aria-pressed="false">반품으로 담기</button>
       </div>
 
       <div class="nhrow" style="margin:9px 0 0">
@@ -1327,7 +1401,7 @@ body.locked .authgate{display:block}
         </div>
       </div>
 
-      <p class="note" id="bc-help">카메라가 안 되면 사진으로 찍거나, 앨범에서 여러 장을 한 번에 골라 읽을 수 있습니다. 사진에서 읽은 뒤에는 안내 칸의 ‘다음 바코드 찍기’를 눌러 바로 이어서 찍으세요. <b>같은 바코드를 쓰는 품목이 여럿이면(2… 가격 내장 바코드는 앞 7자리가 같은 가격대) 후보 창이 뜨고, 한 번 누르면 바로 담깁니다.</b> 휴대폰에서 파일(file://)로 열었거나 브라우저가 바코드 인식을 지원하지 않으면 사진 인식도 안 될 수 있습니다. Chrome에서 열거나 https 주소로 열면 카메라로 바로 스캔됩니다. 카메라는 이 기기 안에서만 쓰이고 사진은 서버로 보내지 않습니다.</p>
+      <p class="note" id="bc-help">카메라가 안 되면 사진으로 찍거나, 앨범에서 여러 장을 한 번에 골라 읽을 수 있습니다. 사진에서 읽은 뒤에는 안내 칸의 ‘다음 바코드 찍기’를 눌러 바로 이어서 찍으세요. <b>같은 바코드를 쓰는 품목이 여럿이면(2… 가격 내장 바코드는 앞 7자리가 같은 가격대) 후보 창이 뜨고, 한 번 누르면 바로 담깁니다.</b> 위의 <b>‘반품으로 담기’</b>를 누르면 스캔한 품목이 발주가 아니라 반품으로 담깁니다. 휴대폰에서 파일(file://)로 열었거나 브라우저가 바코드 인식을 지원하지 않으면 사진 인식도 안 될 수 있습니다. Chrome에서 열거나 https 주소로 열면 카메라로 바로 스캔됩니다. 카메라는 이 기기 안에서만 쓰이고 사진은 서버로 보내지 않습니다.</p>
     </div>
     <div class="panel-foot">
       <button class="btn primary" id="btn-bc-done" type="button"><svg class="ic"><use href="#i-check"/></svg><span id="bc-done-label">스캔 완료 · 수량 입력하기</span></button>
@@ -2340,8 +2414,9 @@ function syncSelfHeal(u, pw, force){
     items: [],          // alias of itemsMap[storeId] (현재 거래처)
     history: [],
     settings: { geminiKey:'' },
-    cart: {},           // 현재 거래처 장바구니: itemId -> {qty, unit}
+    cart: {},           // 현재 거래처 장바구니: itemId -> {qty, unit} · 반품은 'r:'+itemId -> {qty, unit, ret:1}
     carts: {},          // storeId -> cart (거래처 바꿔도 담은 것 유지)
+    rmode: false,       // 담기 구분: false=발주, true=반품 (앱을 새로 열면 발주부터)
     photos: [],         // {id, dataUrl, name, spec, qty, unit}
     storeId: null,
     date: '',
@@ -2459,6 +2534,34 @@ function syncSelfHeal(u, pw, force){
     G.cart = c || {};
     if(G.storeId) G.carts[G.storeId] = G.cart;
   }
+
+  /* ---------------- 발주 / 반품 ---------------- */
+  /* 반품 품목은 같은 품목이라도 발주와 따로 담기도록 장바구니 열쇠 앞에 'r:' 을 붙인다.
+     열쇠만 보면 발주인지 반품인지 알 수 있어서 저장·공유·시트 동기화 구조를 그대로 쓴다. */
+  var RET_PFX = 'r:';
+  function retKey(id){ return RET_PFX + String(id || ''); }
+  function isRetKey(k){ return typeof k === 'string' && k.slice(0, 2) === RET_PFX; }
+  function keyItemId(k){ return isRetKey(k) ? String(k).slice(2) : String(k || ''); }
+  function cartLine(key){ return G.cart[key] || null; }
+  function putLine(key, qty, unit){
+    var id = keyItemId(key), it = itemById(id);
+    qty = Math.max(0, Math.min(9999, Math.floor(qty || 0)));
+    if(!it || qty <= 0){ delete G.cart[key]; return 0; }
+    var prev = G.cart[key];
+    var line = { qty: qty, unit: (prev && prev.unit) || it.unit || '봉', seq: (prev && prev.seq > 0) ? prev.seq : nextSeq() };
+    if(isRetKey(key)) line.ret = 1;
+    G.cart[key] = line;
+    return qty;
+  }
+  function retCount(){
+    var n = 0, q = 0;
+    for(var k in G.cart){
+      if(!Object.prototype.hasOwnProperty.call(G.cart, k) || !isRetKey(k)) continue;
+      var c = G.cart[k];
+      if(c && c.qty > 0){ n++; q += c.qty; }
+    }
+    return { types: n, qty: q };
+  }
   function itemsOf(sid){ return Array.isArray(G.itemsMap[sid]) ? G.itemsMap[sid] : []; }
   function storeNameById(sid){
     for(var i=0;i<G.stores.length;i++){ if(G.stores[i].id === sid) return G.stores[i].name; }
@@ -2495,10 +2598,10 @@ function syncSelfHeal(u, pw, force){
     if(nm){ for(i=0;i<list.length;i++){ if(list[i].name === nm && String(list[i].spec || '') === sp) return list[i]; } }
     return null;
   }
-  // 지난 발주 → 지금 품목에 맞춘 수량표 { itemId: {qty, unit} }
+  // 지난 발주 → 지금 품목에 맞춘 수량표 { 장바구니열쇠: {qty, unit, ret} }
   function lastView(){
     var sid = G.storeId;
-    var view = { sid: sid, order: null, map: {}, list: [], matched: 0, skipped: 0, totalQty: 0 };
+    var view = { sid: sid, order: null, map: {}, list: [], matched: 0, skipped: 0, totalQty: 0, retTypes: 0 };
     var h = lastOrderFor(sid);
     if(!h) return view;
     view.order = h;
@@ -2506,11 +2609,14 @@ function syncSelfHeal(u, pw, force){
     (h.lines || []).forEach(function(l){
       if(!l || !(l.qty > 0)) return;
       var it = matchLineToItem(list, l);
-      if(!it || seen[it.id]){ view.skipped++; return; }
-      seen[it.id] = 1;
-      view.map[it.id] = { qty: l.qty, unit: normUnit(l.unit, it.unit) };
-      view.list.push({ id: it.id, qty: l.qty, unit: normUnit(l.unit, it.unit) });   // 발주서에 적혔던 차례
+      if(!it) { view.skipped++; return; }
+      var key = l.ret ? retKey(it.id) : it.id;
+      if(seen[key]){ view.skipped++; return; }
+      seen[key] = 1;
+      view.map[key] = { qty: l.qty, unit: normUnit(l.unit, it.unit), ret: !!l.ret };
+      view.list.push({ key: key, id: it.id, qty: l.qty, unit: normUnit(l.unit, it.unit), ret: !!l.ret });   // 발주서에 적혔던 차례
       view.matched++;
+      if(l.ret) view.retTypes++;
       view.totalQty += l.qty;
     });
     return view;
@@ -2533,6 +2639,7 @@ function syncSelfHeal(u, pw, force){
       return;
     }
     sub.textContent = fmtDateShort(v.order.date) + ' · ' + v.matched + '개 품목 · 수량 ' + v.totalQty +
+      (v.retTypes ? ' · 반품 ' + v.retTypes + '종 포함' : '') +
       (v.skipped ? ' · 목록에 없는 ' + v.skipped + '개 제외' : '');
   }
   function onLoadLast(){
@@ -2557,8 +2664,9 @@ function syncSelfHeal(u, pw, force){
     var n = 0, total = 0;
     /* 지난 발주서에 적혔던 차례대로 담는다. '합치기'면 이미 담긴 품목은 그자리를 지키고 새 품목만 뒤에 붙는다. */
     v.list.forEach(function(row){
-      var prev = G.cart[row.id];
-      G.cart[row.id] = { qty: row.qty, unit: row.unit, seq: (prev && prev.seq > 0) ? prev.seq : nextSeq() };
+      var prev = G.cart[row.key];
+      G.cart[row.key] = { qty: row.qty, unit: row.unit, seq: (prev && prev.seq > 0) ? prev.seq : nextSeq() };
+      if(row.ret) G.cart[row.key].ret = 1;
       n++; total += row.qty;
     });
     resetCart(G.cart);
@@ -2567,6 +2675,7 @@ function syncSelfHeal(u, pw, force){
     renderPills(); renderCatalog(); renderBar();
     closeSheet('modal-last');
     var msg = storeName() + ' 마지막 발주(' + fmtDateShort(v.order.date) + ') ' + n + '개 품목 · 총 ' + total + '개 불러왔어요';
+    if(v.retTypes) msg += ' · 반품 ' + v.retTypes + '종 포함';
     if(v.skipped) msg += ' · 목록에 없는 ' + v.skipped + '개는 건너뛰었어요';
     toast(msg);
   }
@@ -2695,17 +2804,23 @@ function syncSelfHeal(u, pw, force){
   }
 
   /* ---------------- cart maths ---------------- */
+  /* 장바구니 한 줄 = 품목 한 줄. 반품은 'r:' 열쇠의 별도 줄로, 발주와 같은 품목이어도 따로 나간다. */
   function catalogLines(){
-    var out = [];
+    var out = [], k, c, it, ret, ord = 0;
     for(var i=0;i<G.items.length;i++){
-      var it = G.items[i], c = G.cart[it.id];
-      if(c && c.qty > 0){
-        out.push({
-          key: it.id, itemId: it.id, photo:false,
-          name: it.name, spec: it.spec || '', barcode: it.barcode || '',
-          qty: c.qty, unit: c.unit || it.unit,
-          seq: ensureSeq(c), ord: i
-        });
+      it = G.items[i]; ord = i;
+      for(var j=0;j<2;j++){
+        ret = (j === 1);
+        k = ret ? retKey(it.id) : it.id;
+        c = G.cart[k];
+        if(c && c.qty > 0){
+          out.push({
+            key: k, itemId: it.id, photo:false, ret: ret,
+            name: it.name, spec: it.spec || '', barcode: it.barcode || '',
+            qty: c.qty, unit: c.unit || it.unit,
+            seq: ensureSeq(c), ord: ord
+          });
+        }
       }
     }
     out.sort(byScanOrder);
@@ -2717,7 +2832,7 @@ function syncSelfHeal(u, pw, force){
       var p = G.photos[i];
       if(p.qty > 0){
         out.push({
-          key: p.id, photoId: p.id, photo:true,
+          key: p.id, photoId: p.id, photo:true, ret: !!p.ret,
           name: (p.name || '').trim() || '사진 품목', spec: p.spec || '', barcode: p.barcode || '',
           qty: p.qty, unit: p.unit || '봉', dataUrl: p.dataUrl || '',
           seq: ensureSeq(p), ord: i
@@ -2732,11 +2847,16 @@ function syncSelfHeal(u, pw, force){
     return lines;
   }
   function totals(){
-    var lines = allLines(), q = 0;
-    for(var i=0;i<lines.length;i++) q += lines[i].qty;
+    var lines = allLines(), q = 0, rq = 0, rt = 0, nt = 0, nq = 0;
+    for(var i=0;i<lines.length;i++){
+      q += lines[i].qty;
+      if(lines[i].ret){ rt++; rq += lines[i].qty; }
+      else { nt++; nq += lines[i].qty; }
+    }
     var pc = 0;
     for(var j=0;j<lines.length;j++){ if(lines[j].photo) pc++; }
-    return { types: lines.length, qty: q, photos: pc, attached: G.photos.length, lines: lines };
+    return { types: lines.length, qty: q, photos: pc, attached: G.photos.length, lines: lines,
+             nTypes:nt, nQty:nq, rTypes:rt, rQty:rq };
   }
 
   /* ---------------- render: stores ---------------- */
@@ -2795,13 +2915,16 @@ function syncSelfHeal(u, pw, force){
     if(bar) bar.hidden = !G.onlyOrdered;
   }
   function orderedItems(){
-    var picked = [];
+    var picked = [], seen = {};
     for(var id in G.cart){
       if(!Object.prototype.hasOwnProperty.call(G.cart, id)) continue;
       var c = G.cart[id];
       if(!c || !(c.qty > 0)) continue;
-      var it = itemById(id);
+      var iid = keyItemId(id);
+      if(seen[iid]) continue;          /* 발주·반품에 같은 품목이 담겨도 품목 줄은 하나 */
+      var it = itemById(iid);
       if(!it) continue;
+      seen[iid] = 1;
       picked.push({ it: it, seq: ensureSeq(c), ord: picked.length });
     }
     picked.sort(byScanOrder);
@@ -2850,17 +2973,25 @@ function syncSelfHeal(u, pw, force){
       return;
     }
     box.innerHTML = shown.map(function(it){
-      var c = G.cart[it.id];
-      var qty = c ? c.qty : 0;
-      var unit = c ? c.unit : it.unit;
+      var nk = it.id, rk = retKey(it.id);
+      var norm = G.cart[nk], ret = G.cart[rk];
+      var key = G.rmode ? rk : nk;
+      var c = G.rmode ? ret : norm;
+      var qty = (c && c.qty) > 0 ? c.qty : 0;
+      var unit = (c && c.unit) || it.unit;
+      var other = G.rmode ? norm : ret;                  /* 반대쪽에 담긴 수량 */
       var unitOpts = UNITS.map(function(u){ return '<option' + (u === unit ? ' selected' : '') + '>' + u + '</option>'; }).join('');
       var tag = it.promo ? '<span class="tag">행사</span>'
               : (it.sample ? '<span class="tag g">예시</span>' : '');
-      var lp = lv.map[it.id];
-      var lastTag = lp ? '<span class="lastb" title="지난 발주 때 담은 수량">지난번 ' + lp.qty + esc(lp.unit) + '</span>' : '';
-      return '<article class="item' + (qty > 0 ? ' on' : '') + '" data-id="' + esc(it.id) + '">' +
+      var retTag = (G.rmode && ret && ret.qty > 0) ? '<span class="retb">반품</span>' : '';
+      var otherChip = (other && other.qty > 0)
+        ? '<span class="oq ' + (G.rmode ? 'n' : 'r') + '">' + (G.rmode ? '발주' : '반품') + ' ' + other.qty + esc(other.unit || unit) + '</span>'
+        : '';
+      var lp = lv.map[key];
+      var lastTag = lp ? '<span class="lastb' + (lp.ret ? ' retlast' : '') + '" title="지난 발주 때 담은 수량">지난번 ' + (lp.ret ? '반품 ' : '') + lp.qty + esc(lp.unit) + '</span>' : '';
+      return '<article class="item' + ((qty > 0 || otherChip) ? ' on' : '') + (G.rmode ? ' ret' : '') + '" data-id="' + esc(it.id) + '">' +
         '<div class="item-top">' +
-          '<div class="item-name">' + esc(it.name) + '</div>' + tag + lastTag +
+          '<div class="item-name">' + esc(it.name) + '</div>' + tag + retTag + otherChip + lastTag +
         '</div>' +
         '<div class="item-bot">' +
           '<div class="meta">' +
@@ -2868,11 +2999,11 @@ function syncSelfHeal(u, pw, force){
             (it.barcode ? '<span class="bc">' + esc(it.barcode) + '</span>' : '') +
           '</div>' +
           '<span class="sp"></span>' +
-          '<select class="unit" data-unit="' + esc(it.id) + '" aria-label="' + esc(it.name) + ' 단위">' + unitOpts + '</select>' +
+          '<select class="unit" data-unit="' + esc(key) + '" aria-label="' + esc(it.name) + ' 단위">' + unitOpts + '</select>' +
           '<div class="stepper">' +
-            '<button class="stepb" type="button" data-dec="' + esc(it.id) + '" aria-label="' + esc(it.name) + ' 수량 줄이기"><svg class="ic"><use href="#i-minus"/></svg></button>' +
-            '<input class="qty" type="number" inputmode="numeric" min="0" max="9999" step="1" value="' + qty + '" data-qty="' + esc(it.id) + '" aria-label="' + esc(it.name) + ' 수량">' +
-            '<button class="stepb" type="button" data-inc="' + esc(it.id) + '" aria-label="' + esc(it.name) + ' 수량 늘리기"><svg class="ic"><use href="#i-plus"/></svg></button>' +
+            '<button class="stepb" type="button" data-dec="' + esc(key) + '" aria-label="' + esc(it.name) + ' 수량 줄이기"><svg class="ic"><use href="#i-minus"/></svg></button>' +
+            '<input class="qty" type="number" inputmode="numeric" min="0" max="9999" step="1" value="' + qty + '" data-qty="' + esc(key) + '" aria-label="' + esc(it.name) + ' 수량">' +
+            '<button class="stepb" type="button" data-inc="' + esc(key) + '" aria-label="' + esc(it.name) + ' 수량 늘리기"><svg class="ic"><use href="#i-plus"/></svg></button>' +
           '</div>' +
         '</div>' +
       '</article>';
@@ -2880,39 +3011,103 @@ function syncSelfHeal(u, pw, force){
       ? '<button class="btn ghost2" type="button" data-more="1" style="width:100%;margin:2px 0 8px">더 보기 (' + (list.length - shown.length) + '개 남음)</button>'
       : '');
   }
-  function setQty(id, qty, keepInput){
+  /* key = 장바구니 열쇠(itemId 또는 'r:'+itemId) */
+  function setQty(key, qty, keepInput){
     qty = Math.max(0, Math.min(9999, Math.floor(qty || 0)));
+    var id = keyItemId(key);
     var it = itemById(id);
     if(!it) return;
-    if(qty === 0){ delete G.cart[id]; }
+    if(qty === 0){ delete G.cart[key]; }
     else {
-      var prevE = G.cart[id];
-      G.cart[id] = {
+      var prevE = G.cart[key];
+      var line = {
         qty: qty,
         unit: (prevE && prevE.unit) || it.unit,
         seq: (prevE && prevE.seq > 0) ? prevE.seq : nextSeq()   // 담은 자리 그대로
       };
+      if(isRetKey(key)) line.ret = 1;
+      G.cart[key] = line;
     }
     var card = $('.item[data-id="' + id + '"]');
     if(card){
-      card.classList.toggle('on', qty > 0);
-      var inp = $('[data-qty="' + id + '"]', card);
+      var otherKey = isRetKey(key) ? id : retKey(id);
+      var other = G.cart[otherKey], mine = G.cart[key];
+      card.classList.toggle('on', !!(mine && mine.qty > 0) || !!(other && other.qty > 0));
+      var inp = $('[data-qty="' + key + '"]', card);
       if(inp && !(keepInput && document.activeElement === inp) && String(inp.value) !== String(qty)) inp.value = qty;
     }
     renderBar();
     if(G.onlyOrdered && qty === 0 && !keepInput) renderCatalog();
   }
+  /* 담기 구분 바꾸기 — 목록(발주/반품)과 스캔 창이 같은 값을 본다 */
+  function setRetMode(v, quiet){
+    G.rmode = !!v;
+    SCAN.ret = G.rmode;
+    renderCatalog();
+    renderBar();
+    if(!quiet) toast(G.rmode ? '반품 모드 · 담는 품목이 [반품]으로 들어갑니다' : '발주 모드 · 담는 품목이 발주서에 들어갑니다');
+  }
+  /* 스캔 창 안에서 바꾸면 목록 쪽 담기 구분도 같이 바뀐다 */
+  function setScanRet(v){
+    G.rmode = !!v;
+    SCAN.ret = G.rmode;
+    renderModeBar();
+    bcRenderAdded();
+    var sub = bcEl('bc-sub');
+    if(sub && SCAN.mode !== 'item'){
+      sub.textContent = SCAN.ret
+        ? '반품으로 담습니다 · 바코드를 비추면 하나씩 [반품]으로 담깁니다.'
+        : '바코드를 계속 비추면 하나씩 담깁니다 · 다 찍고 ‘스캔 완료’를 누르세요.';
+    }
+    bcPill(SCAN.ret ? '이제 반품으로 담습니다' : '이제 발주로 담습니다', SCAN.ret ? 'ret' : '');
+  }
+
+  /* 담기 구분(발주/반품) 줄을 현재 상태에 맞춘다 */
+  function renderModeBar(){
+    var ret = !!G.rmode;
+    var bo = $('#msb-order'), br = $('#msb-ret');
+    if(bo && br){
+      bo.classList.toggle('on', !ret);
+      br.classList.toggle('on', ret);
+      bo.setAttribute('aria-pressed', ret ? 'false' : 'true');
+      br.setAttribute('aria-pressed', ret ? 'true' : 'false');
+    }
+    var hint = $('#mode-hint');
+    if(hint){
+      hint.classList.toggle('ret', ret);
+      hint.textContent = ret ? '반품 모드 · 수량을 담으면 [반품]으로 들어갑니다' : '담는 품목이 발주서에 들어갑니다';
+    }
+    var rc = retCount();
+    var cnt = $('#mode-cnt');
+    if(cnt){
+      cnt.hidden = !(rc.types > 0);
+      cnt.textContent = rc.types ? ('반품 ' + rc.types + '종 · ' + rc.qty) : '';
+    }
+    var row = $('#bmode-order'), rb = $('#bmode-ret');
+    if(row && rb){
+      row.classList.toggle('on', !SCAN.ret);
+      rb.classList.toggle('on', !!SCAN.ret);
+      row.setAttribute('aria-pressed', SCAN.ret ? 'false' : 'true');
+      rb.setAttribute('aria-pressed', SCAN.ret ? 'true' : 'false');
+    }
+  }
   function renderBar(){
     var t = totals();
-    $('#bar-main').innerHTML = t.types + '종 · <span class="q">수량 ' + t.qty + '</span>';
+    $('#bar-main').innerHTML = (t.rTypes
+      ? ('발주 ' + t.nTypes + '종 · 반품 ' + t.rTypes + '종 · <span class="q">수량 ' + t.qty + '</span>')
+      : (t.types + '종 · <span class="q">수량 ' + t.qty + '</span>'));
     var sub;
     if(t.types === 0){ sub = '품목을 담아 주세요'; }
     else {
       var nm = storeName();
-      sub = (nm ? nm + ' · ' : '') + '사진 ' + t.photos + '장 담김';
-      if(t.photos === 0){
-        var first = t.lines[0];
-        sub = (nm ? nm + ' · ' : '') + first.name + (t.types > 1 ? ' 외 ' + (t.types - 1) + '종' : '');
+      if(t.rTypes){
+        sub = (nm ? nm + ' · ' : '') + '발주 수량 ' + t.nQty + ' / 반품 수량 ' + t.rQty + (t.photos ? ' · 사진 ' + t.photos + '장' : '');
+      } else {
+        sub = (nm ? nm + ' · ' : '') + '사진 ' + t.photos + '장 담김';
+        if(t.photos === 0){
+          var first = t.lines[0];
+          sub = (nm ? nm + ' · ' : '') + first.name + (t.types > 1 ? ' 외 ' + (t.types - 1) + '종' : '');
+        }
       }
     }
     $('#bar-sub').textContent = sub;
@@ -2925,6 +3120,7 @@ function syncSelfHeal(u, pw, force){
     $('#btn-summary').disabled = (t.types === 0);
     $('#hist-dot').classList.toggle('on', G.history.length > 0);
     updateOnlyUI();
+    renderModeBar();
     odKick();                       // 담은 것·수량 변화를 이 기기에 저장하고 동기화에 알린다
   }
 
@@ -2939,12 +3135,12 @@ function syncSelfHeal(u, pw, force){
     box.innerHTML = G.photos.map(function(p){
       var unitOpts = UNITS.map(function(u){ return '<option' + (u === p.unit ? ' selected' : '') + '>' + u + '</option>'; }).join('');
       var mItem = p.matchId ? itemById(p.matchId) : null;
-      var mCart = p.matchId ? G.cart[p.matchId] : null;
+      var mCart = p.matchId ? G.cart[p.ret ? retKey(p.matchId) : p.matchId] : null;
       var merged = !!(mItem && mCart && mCart.qty > 0);
       var thumb = p.dataUrl
         ? '<img class="thumb" src="' + p.dataUrl + '" alt="">'
         : '<div class="thumb ph"><svg class="ic"><use href="#i-image"/></svg></div>';
-      return '<article class="photocard" data-pid="' + esc(p.id) + '">' +
+      return '<article class="photocard' + (p.ret ? ' ret' : '') + '" data-pid="' + esc(p.id) + '">' +
         thumb +
         '<div class="pc-body">' +
           '<div class="pc-top">' +
@@ -2953,6 +3149,7 @@ function syncSelfHeal(u, pw, force){
           '</div>' +
           '<div class="pc-mid">' +
             '<button class="ai" type="button" data-ai="' + esc(p.id) + '"' + (p.busy ? ' disabled' : '') + '><svg class="ic"><use href="#i-spark"/></svg>' + (p.busy ? '읽는 중' : 'AI 글자 읽기') + '</button>' +
+            '<button class="rtog' + (p.ret ? ' on' : '') + '" type="button" data-pret="' + esc(p.id) + '" aria-pressed="' + (p.ret ? 'true' : 'false') + '">반품</button>' +
             (p.spec ? '<span class="specchip">' + esc(p.spec) + '</span>' : '') +
             (p.price ? '<span class="pricechip">' + Number(p.price).toLocaleString('ko-KR') + '원</span>' : '') +
             '<span class="sp"></span>' +
@@ -2964,7 +3161,7 @@ function syncSelfHeal(u, pw, force){
             '</div>' : '') +
           '<div class="pc-bot">' +
             (merged
-              ? '<span class="matchchip">✓ ' + esc(mItem.name) + (mItem.spec ? ' ' + esc(mItem.spec) : '') + ' · 발주에 담김 ' + mCart.qty + esc(mCart.unit || mItem.unit || '봉') + '</span><span class="sp"></span>' +
+              ? '<span class="matchchip">✓ ' + esc(mItem.name) + (mItem.spec ? ' ' + esc(mItem.spec) : '') + ' · ' + (p.ret ? '반품에' : '발주에') + ' 담김 ' + mCart.qty + esc(mCart.unit || mItem.unit || '봉') + '</span><span class="sp"></span>' +
                 '<button class="linkbtn muted" type="button" data-punmerge="' + esc(p.id) + '">사진 줄로</button>'
               : '<select class="unit" data-punit="' + esc(p.id) + '" aria-label="단위">' + unitOpts + '</select>' +
                 '<span class="sp"></span>' +
@@ -2996,8 +3193,9 @@ function syncSelfHeal(u, pw, force){
     var sp = String(l.spec || '').trim();
     if(sp && nm.indexOf(sp) === -1) nm += ' (' + sp + ')';
     var bc = fmtBarcode(l.barcode);
-    return nm + (bc ? '_' + bc : '') + (l.photo ? ' [사진]' : '');
+    return (l.ret ? '[반품] ' : '') + nm + (bc ? '_' + bc : '') + (l.photo ? ' [사진]' : '');
   }
+  /* 반품이 없으면 예전 그대로, 반품이 있으면 [발주] · [반품] 칸을 나눠 보낸다 */
   function buildOrderText(){
     var t = totals();
     var name = storeName() || '(거래처 미선택)';
@@ -3007,11 +3205,27 @@ function syncSelfHeal(u, pw, force){
     out.push('· 납품일: ' + fmtDate(G.date));
     if(CUR) out.push('· 담당자: ' + (CUR.name || CUR.id) + '(' + CUR.id + ')');
     out.push('');
-    t.lines.forEach(function(l, i){
-      out.push((i+1) + '. ' + lineLabel(l) + ' — ' + l.qty + l.unit);
-    });
+    var norm = t.lines.filter(function(l){ return !l.ret; });
+    var rets = t.lines.filter(function(l){ return !!l.ret; });
+    if(!rets.length){
+      t.lines.forEach(function(l, i){
+        out.push((i+1) + '. ' + lineLabel(l) + ' — ' + l.qty + l.unit);
+      });
+      out.push('');
+      out.push('합계 ' + t.types + '종 · 수량 ' + t.qty);
+      return out.join('\n');
+    }
+    if(norm.length){
+      out.push('[발주]');
+      norm.forEach(function(l, i){ out.push((i+1) + '. ' + lineLabel(l) + ' — ' + l.qty + l.unit); });
+      out.push('발주 합계 ' + t.nTypes + '종 · 수량 ' + t.nQty);
+      out.push('');
+    }
+    out.push('[반품]');
+    rets.forEach(function(l, i){ out.push((i+1) + '. ' + lineLabel(l) + ' — ' + l.qty + l.unit); });
+    out.push('반품 합계 ' + t.rTypes + '종 · 수량 ' + t.rQty);
     out.push('');
-    out.push('합계 ' + t.types + '종 · 수량 ' + t.qty);
+    out.push('전체 ' + t.types + '종 · 수량 ' + t.qty);
     return out.join('\n');
   }
   function renderSummary(){
@@ -3019,7 +3233,7 @@ function syncSelfHeal(u, pw, force){
     var name = storeName() || '(거래처 미선택)';
     $('#sum-sub').textContent = name + ' · ' + fmtDate(G.date) + (CUR ? ' · 담당 ' + (CUR.name || CUR.id) : '');
 
-    var rows = t.lines.map(function(l){
+    function rowHtml(l){
       var sub = [];
       if(l.spec) sub.push(l.spec);
       if(l.barcode) sub.push(fmtBarcode(l.barcode));
@@ -3027,18 +3241,31 @@ function syncSelfHeal(u, pw, force){
       var td;
       if(l.itemId){
         td = '<td class="num"><div class="qwrap"><div class="stepper sm">' +
-          '<button class="stepb" type="button" data-sdec="' + esc(l.itemId) + '" aria-label="' + esc(l.name) + ' 수량 줄이기"><svg class="ic"><use href="#i-minus"/></svg></button>' +
-          '<input class="qty" type="number" inputmode="numeric" min="0" max="9999" step="1" value="' + l.qty + '" data-sqty="' + esc(l.itemId) + '" aria-label="' + esc(l.name) + ' 수량">' +
-          '<button class="stepb" type="button" data-sinc="' + esc(l.itemId) + '" aria-label="' + esc(l.name) + ' 수량 늘리기"><svg class="ic"><use href="#i-plus"/></svg></button>' +
+          '<button class="stepb" type="button" data-sdec="' + esc(l.key) + '" aria-label="' + esc(l.name) + ' 수량 줄이기"><svg class="ic"><use href="#i-minus"/></svg></button>' +
+          '<input class="qty" type="number" inputmode="numeric" min="0" max="9999" step="1" value="' + l.qty + '" data-sqty="' + esc(l.key) + '" aria-label="' + esc(l.name) + ' 수량">' +
+          '<button class="stepb" type="button" data-sinc="' + esc(l.key) + '" aria-label="' + esc(l.name) + ' 수량 늘리기"><svg class="ic"><use href="#i-plus"/></svg></button>' +
         '</div><span class="un">' + esc(l.unit) + '</span></div></td>';
       } else {
         td = '<td class="num"><span class="qa">' + l.qty + '</span>' + esc(l.unit) + '</td>';
       }
       return '<tr data-row="' + esc(l.key) + '">' +
-        '<td><div class="nm">' + esc(l.name) + '</div>' + (sub.length ? '<div class="sub">' + esc(sub.join(' · ')) + '</div>' : '') + '</td>' +
+        '<td><div class="nm">' + (l.ret ? '<span class="retb" style="margin-right:5px">반품</span>' : '') + esc(l.name) + '</div>' + (sub.length ? '<div class="sub">' + esc(sub.join(' · ')) + '</div>' : '') + '</td>' +
         td +
       '</tr>';
-    }).join('');
+    }
+    var norm = t.lines.filter(function(l){ return !l.ret; });
+    var rets = t.lines.filter(function(l){ return !!l.ret; });
+    var rows = '';
+    if(rets.length){
+      if(norm.length){
+        rows += '<tr class="sechead"><td colspan="2">[발주] ' + t.nTypes + '종 · 수량 ' + t.nQty + '</td></tr>';
+        rows += norm.map(rowHtml).join('');
+      }
+      rows += '<tr class="sechead ret"><td colspan="2">[반품] ' + t.rTypes + '종 · 수량 ' + t.rQty + '</td></tr>';
+      rows += rets.map(rowHtml).join('');
+    } else {
+      rows = norm.map(rowHtml).join('');
+    }
 
     var pics = G.photos.filter(function(p){ return p.dataUrl; });
     var picHtml = pics.length
@@ -3051,16 +3278,20 @@ function syncSelfHeal(u, pw, force){
       (rows || '<tr><td colspan="2" style="color:var(--muted);text-align:center;padding:18px 0">담은 품목이 없습니다</td></tr>') +
       '</tbody></table>' +
       picHtml +
-      '<div class="sumtotal" id="sum-total"><span>총 ' + t.types + '종</span><b>수량 ' + t.qty + '</b></div>' +
+      '<div class="sumtotal" id="sum-total">' + totalHtml(t) + '</div>' +
       '<div class="sec-title">카톡·문자로 보낼 내용</div>' +
       '<div class="copybox" id="copy-preview">' + esc(buildOrderText()) + '</div>';
     refreshSummaryTotals();
+  }
+  function totalHtml(t){
+    if(!t.rTypes) return '<span>총 ' + t.types + '종</span><b>수량 ' + t.qty + '</b>';
+    return '<span>발주 ' + t.nTypes + '종 · 반품 ' + t.rTypes + '종</span><b>수량 ' + t.qty + '</b>';
   }
   /* 요약 화면에서 수량을 고칠 때 표 전체를 다시 그리지 않고 숫자만 갱신 */
   function refreshSummaryTotals(){
     var t = totals();
     var st = $('#sum-total');
-    if(st) st.innerHTML = '<span>총 ' + t.types + '종</span><b>수량 ' + t.qty + '</b>';
+    if(st) st.innerHTML = totalHtml(t);
     var cp = $('#copy-preview');
     if(cp) cp.textContent = buildOrderText();
   }
@@ -3074,13 +3305,13 @@ function syncSelfHeal(u, pw, force){
   function buildCSV(){
     var t = totals();
     var name = storeName() || '거래처미선택';
-    var head = ['거래처','납품일','담당자','품명','규격','바코드','수량','단위','비고'];
+    var head = ['거래처','납품일','담당자','품명','규격','바코드','수량','단위','구분','비고'];
     var rows = [head.map(csvCell).join(',')];
     t.lines.forEach(function(l){
       rows.push([
         csvCell(name), csvCell(G.date), csvCell(CUR ? (CUR.name || CUR.id) + '(' + CUR.id + ')' : ''),
         csvCell(l.name), csvCell(l.spec), csvCell(l.barcode),
-        csvCell(l.qty), csvCell(l.unit), csvCell(l.photo ? '사진 발주' : '')
+        csvCell(l.qty), csvCell(l.unit), csvCell(l.ret ? '반품' : '발주'), csvCell(l.photo ? '사진 발주' : '')
       ].join(','));
     });
     return rows.join('\r\n') + '\r\n';
@@ -3167,9 +3398,11 @@ function syncSelfHeal(u, pw, force){
       byName: CUR ? (CUR.name || CUR.id) : '',
       types: t.types,
       totalQty: t.qty,
+      retTypes: t.rTypes,
+      retQty: t.rQty,
       photoCount: t.photos,
       lines: t.lines.map(function(l){
-        return { itemId:l.itemId || '', name:l.name, spec:l.spec || '', barcode:l.barcode || '', qty:l.qty, unit:l.unit, photo: !!l.photo };
+        return { itemId:l.itemId || '', name:l.name, spec:l.spec || '', barcode:l.barcode || '', qty:l.qty, unit:l.unit, photo: !!l.photo, ret: !!l.ret };
       })
     };
     G.history.unshift(entry);
@@ -3179,6 +3412,7 @@ function syncSelfHeal(u, pw, force){
     resetCart({});
     G.photos = [];
     G.onlyOrdered = false;
+    G.rmode = false;
     renderPills();
     renderCatalog();
     renderPhotos();
@@ -3186,7 +3420,7 @@ function syncSelfHeal(u, pw, force){
     closeSheet('sheet-summary');
     renderHistory();
     renderLastRow();
-    toast('발주를 저장했습니다 · ' + entry.store);
+    toast('발주를 저장했습니다 · ' + entry.store + (entry.retTypes ? ' (반품 ' + entry.retTypes + '종 포함)' : ''));
   }
 
   /* ---------------- history ---------------- */
@@ -3200,12 +3434,14 @@ function syncSelfHeal(u, pw, force){
       return;
     }
     box.innerHTML = G.history.map(function(h){
-      var names = h.lines.slice(0, 3).map(function(l){ return l.name + ' ' + l.qty + l.unit; }).join(', ');
+      var names = h.lines.slice(0, 3).map(function(l){ return (l.ret ? '[반품] ' : '') + l.name + ' ' + l.qty + l.unit; }).join(', ');
       if(h.lines.length > 3) names += ' 외 ' + (h.lines.length - 3) + '종';
+      var rt = h.retTypes || 0;
       return '<div class="hcard" data-hid="' + esc(h.id) + '">' +
         '<div class="t"><b>' + esc(h.store) + '</b><span>' + esc(fmtDate(h.date)) + '</span></div>' +
         '<div class="ln">' + esc(names) + '</div>' +
-        '<div class="sum">' + (h.byName ? esc(h.byName) + ' · ' : '') + h.types + '종 · 수량 ' + h.totalQty + (h.photoCount ? ' · 사진 ' + h.photoCount + '장' : '') + '</div>' +
+        '<div class="sum">' + (h.byName ? esc(h.byName) + ' · ' : '') + h.types + '종 · 수량 ' + h.totalQty +
+          (rt ? ' · <span class="retb">반품 ' + rt + '종</span>' : '') + (h.photoCount ? ' · 사진 ' + h.photoCount + '장' : '') + '</div>' +
         '<div class="acts">' +
           '<button class="btn soft" type="button" data-hload="' + esc(h.id) + '">다시 발주</button>' +
           '<button class="btn danger" type="button" data-hdel="' + esc(h.id) + '">삭제</button>' +
@@ -3243,9 +3479,10 @@ function syncSelfHeal(u, pw, force){
       if(!hit && l.name) hit = findByNameSpec(l.name, l.spec);
       seqN++;
       if(hit){
-        G.cart[hit.id] = { qty: l.qty, unit: l.unit, seq: seqN };
+        G.cart[l.ret ? retKey(hit.id) : hit.id] = { qty: l.qty, unit: l.unit, seq: seqN, ret: l.ret ? 1 : undefined };
+        if(!l.ret) delete G.cart[hit.id].ret;
       } else {
-        G.photos.push({ id: uid('ph'), dataUrl:'', name: l.name, spec: l.spec || '', qty: l.qty, unit: l.unit, seq: seqN });
+        G.photos.push({ id: uid('ph'), dataUrl:'', name: l.name, spec: l.spec || '', qty: l.qty, unit: l.unit, seq: seqN, ret: !!l.ret });
       }
     });
     if(seqN > SEQ.n) SEQ.n = seqN;
@@ -3344,6 +3581,7 @@ function syncSelfHeal(u, pw, force){
         it.name = data.name; it.spec = data.spec; it.barcode = data.barcode;
         it.cat = data.cat; it.unit = data.unit;
         if(G.cart[it.id]) G.cart[it.id].unit = G.cart[it.id].unit || data.unit;
+        if(G.cart[retKey(it.id)]) G.cart[retKey(it.id)].unit = G.cart[retKey(it.id)].unit || data.unit;
       }
       toast('품목을 고쳤습니다' + (dupBc ? ' · 같은 바코드 품목 ' + dupBc + '개(스캔할 때 후보에서 고름)' : ''));
     } else {
@@ -3361,6 +3599,7 @@ function syncSelfHeal(u, pw, force){
   function deleteItem(id){
     for(var i=G.items.length-1;i>=0;i--){ if(G.items[i].id === id) G.items.splice(i,1); }
     delete G.cart[id];
+    delete G.cart[retKey(id)];
     saveItems(); renderItemRows(); renderCatalog(); renderBar();
     toast('품목을 지웠습니다');
   }
@@ -3376,6 +3615,7 @@ function syncSelfHeal(u, pw, force){
     }
     syncItems();
     G.onlyOrdered = false;   // 거래처를 바꾸면 전체 품목부터 보여 준다
+    if(G.rmode) setRetMode(false, true);   // 다른 거래처에 반품이 섞이지 않게 발주 모드로
     renderStoreSelect();
     renderPills();
     renderCatalog();
@@ -3586,7 +3826,7 @@ function syncSelfHeal(u, pw, force){
     if(!arr.length){ toast('사진 파일이 아닙니다', true); return Promise.resolve([]); }
     /* 찍은(고른) 순서대로 자리를 먼저 잡아 두고 사진만 채운다 — 여러 장을 한 번에 담아도 순서가 엉키지 않는다 */
     var slots = arr.map(function(){
-      var p = { id: uid('ph'), dataUrl: '', name: '', spec: '', barcode: '', price: 0, qty: 1, unit: '봉', seq: nextSeq() };
+      var p = { id: uid('ph'), dataUrl: '', name: '', spec: '', barcode: '', price: 0, qty: 1, unit: '봉', seq: nextSeq(), ret: !!G.rmode };
       G.photos.push(p);
       return p;
     });
@@ -3745,12 +3985,14 @@ function syncSelfHeal(u, pw, force){
      그 품목의 발주 수량으로 옮겨 담는다. (사진은 첨부 사진으로는 그대로 남는다) */
   function photoMergeItem(p, it){
     if(!p || !it) return 0;
-    var prev = G.cart[it.id];
+    var key = p.ret ? retKey(it.id) : it.id;
+    var prev = G.cart[key];
     /* 이미 이 품목으로 옮겨 담은 사진을 다시 읽은 경우에는 수량을 또 늘리지 않는다 */
     if(!(p.qty > 0) && p.matchId === it.id && prev && prev.qty > 0) return prev.qty;
     var add = Math.max(1, parseInt(p.qty, 10) || 1);
     var qty = ((prev && prev.qty) ? prev.qty : 0) + add;
-    G.cart[it.id] = { qty: qty, unit: (prev && prev.unit) || it.unit || '봉', seq: (prev && prev.seq > 0) ? prev.seq : nextSeq() };
+    G.cart[key] = { qty: qty, unit: (prev && prev.unit) || it.unit || '봉', seq: (prev && prev.seq > 0) ? prev.seq : nextSeq() };
+    if(p.ret) G.cart[key].ret = 1;
     p.qty = 0;
     p.matchId = it.id;
     saveCarts();
@@ -3787,7 +4029,7 @@ function syncSelfHeal(u, pw, force){
       if(!m) p.matchId = '';
       renderPhotos(); renderBar();
       if(!got){ toast('사진에서 품명을 찾지 못했습니다 · 품명 칸에 직접 적어 주세요', true); return; }
-      toast('읽었습니다: ' + labelLine(p) + (m ? ' · ' + m.name + ' 품목에 ' + bq + (G.cart[m.id].unit || '봉') + ' 담았습니다' : ''));
+      toast('읽었습니다: ' + labelLine(p) + (m ? ' · ' + m.name + ' 품목에 ' + bq + ((G.cart[p.ret ? retKey(m.id) : m.id] || {}).unit || '봉') + ' 담았습니다' : ''));
     }).catch(function(err){
       p.busy = false; renderPhotos();
       toast('AI 읽기 실패 (' + gemErrorText(err) + ') · 직접 적어 주세요', true);
@@ -3810,7 +4052,7 @@ function syncSelfHeal(u, pw, force){
         if(!quiet) toast('사진에서 품명을 못 읽었습니다 · 품명 칸에 직접 적어 주세요', true);
         return false;
       }
-      toast(m ? ('읽었습니다: ' + labelLine(p) + ' · ' + m.name + ' 품목에 ' + bq + (G.cart[m.id].unit || '봉') + ' 담았습니다')
+      toast(m ? ('읽었습니다: ' + labelLine(p) + ' · ' + m.name + ' 품목에 ' + bq + ((G.cart[p.ret ? retKey(m.id) : m.id] || {}).unit || '봉') + ' 담았습니다')
               : ('읽었습니다: ' + labelLine(p) + ' · 발주에 담았습니다'));
       return true;
     }, function(err){
@@ -3999,11 +4241,14 @@ function syncSelfHeal(u, pw, force){
       G.items.push(it);
     }
     saveItems();
-    var prev = G.cart[it.id];
+    var key = bcCartKey(it);
+    var prev = G.cart[key];
     var qty = ((prev && prev.qty) ? prev.qty : 0) + 1;
-    G.cart[it.id] = { qty: qty, unit: (prev && prev.unit) || it.unit || '봉', seq: (prev && prev.seq > 0) ? prev.seq : nextSeq() };
+    var line = { qty: qty, unit: (prev && prev.unit) || it.unit || '봉', seq: (prev && prev.seq > 0) ? prev.seq : nextSeq() };
+    if(SCAN.ret) line.ret = 1;
+    G.cart[key] = line;
     renderCatalog(); renderItemRows(); renderBar();
-    return { item: it, qty: qty, unit: G.cart[it.id].unit };
+    return { item: it, qty: qty, unit: G.cart[key].unit };
   }
   function shotNhApply(dataUrl, code){
     var key = normGemKey(G.settings.geminiKey || '');
@@ -4025,7 +4270,7 @@ function syncSelfHeal(u, pw, force){
         return;
       }
       var r = nhAddItem(nm, sp, bc, price);
-      toast('농협 품목 담김: ' + nm + (sp ? ' ' + sp : '') + ' · 현재 ' + r.qty + r.unit);
+      toast((SCAN.ret ? '[반품] ' : '') + '농협 품목 담김: ' + nm + (sp ? ' ' + sp : '') + ' · 현재 ' + r.qty + r.unit);
     }).catch(function(err){
       toast('AI 읽기 실패 (' + gemErrorText(err) + ') · 품명만 직접 넣어 주세요', true);
       setTimeout(function(){ bcOpen('catalog'); bcNewItem(code); }, 300);
@@ -4041,6 +4286,7 @@ function syncSelfHeal(u, pw, force){
   var SCAN = {
     open: false,
     mode: 'catalog',     // 'catalog' | 'item'
+    ret: false,          // 이번 스캔을 반품으로 담을까
     stream: null,
     detector: null,
     raf: null,
@@ -4057,7 +4303,14 @@ function syncSelfHeal(u, pw, force){
     other: null,
     pickHold: null,      // 후보에서 담은 직후 같은 바코드를 잠깐 무시 ({code, until})
     audio: null,
-    multiBusy: false
+    multiBusy: false,
+    engine: 'none',      // 'native' | 'zx' | 'none'
+    formats: null,       // BarcodeDetector 가 실제로 지원하는 형식
+    fails: 0,            // 기본 인식기가 연속으로 못 읽은 횟수
+    triedZx: false,      // 이번 스캔에서 내장 인식기로 바꿨는지
+    preferZX: false,     // 이 기기에서는 내장 인식기가 나은 것으로 판명
+    zxLoading: null, zxReader: null, zxHints: null, zxCanvas: null,
+    track: null, torch: false
   };
   function bcNow(){
     return (window.performance && window.performance.now) ? window.performance.now() : Date.now();
@@ -4072,20 +4325,20 @@ function syncSelfHeal(u, pw, force){
     var p = bcEl('bc-pill');
     if(!p) return;
     p.textContent = txt || '';
-    p.className = 'scanpill on' + (kind === 'warn' ? ' warn' : '');
+    p.className = 'scanpill on' + (kind === 'warn' ? ' warn' : kind === 'ret' ? ' ret' : '');
     if(SCAN.pillT){ clearTimeout(SCAN.pillT); SCAN.pillT = null; }
     SCAN.pillT = setTimeout(function(){ if(p) p.classList.remove('on'); }, 2700);
   }
-  function bcMarkAdded(id){
-    var i = SCAN.added.indexOf(id);
+  function bcMarkAdded(key){
+    var i = SCAN.added.indexOf(key);
     if(i >= 0) SCAN.added.splice(i, 1);
-    SCAN.added.push(id);
-    SCAN.lastHit = id;
+    SCAN.added.push(key);
+    SCAN.lastHit = key;
   }
   function bcAddedSum(){
     var n = 0, total = 0;
-    SCAN.added.forEach(function(id){
-      if(G.cart[id] && G.cart[id].qty > 0){ n++; total += G.cart[id].qty; }
+    SCAN.added.forEach(function(k){
+      if(G.cart[k] && G.cart[k].qty > 0){ n++; total += G.cart[k].qty; }
     });
     return { n: n, total: total };
   }
@@ -4094,7 +4347,7 @@ function syncSelfHeal(u, pw, force){
     if(!wrap) return;
     if(SCAN.mode === 'item'){ wrap.style.display = 'none'; return; }
     wrap.style.display = '';
-    var ids = SCAN.added.filter(function(id){ return G.cart[id] && G.cart[id].qty > 0 && itemById(id); });
+    var ids = SCAN.added.filter(function(k){ return G.cart[k] && G.cart[k].qty > 0 && itemById(keyItemId(k)); });
     SCAN.added = ids;
     var sum = bcAddedSum();
     var head = bcEl('bc-added-head');
@@ -4107,15 +4360,16 @@ function syncSelfHeal(u, pw, force){
       box.innerHTML = '<div class="bcadd-empty">아직 담은 품목이 없습니다.<br>바코드를 비추면 여기에 쌓입니다.</div>';
       return;
     }
-    box.innerHTML = ids.slice().reverse().map(function(id){
-      var it = itemById(id), c = G.cart[id], u = c.unit || it.unit;
-      return '<div class="bcrow' + (id === SCAN.lastHit ? ' on' : '') + '">' +
-        '<div class="nm">' + esc(it.name) +
+    box.innerHTML = ids.slice().reverse().map(function(k){
+      var it = itemById(keyItemId(k)), c = G.cart[k], u = c.unit || it.unit;
+      var ret = isRetKey(k);
+      return '<div class="bcrow' + (k === SCAN.lastHit ? ' on' : '') + (ret ? ' ret' : '') + '">' +
+        '<div class="nm">' + (ret ? '<span class="retb" style="margin-right:4px">반품</span>' : '') + esc(it.name) +
           '<small>' + esc([it.spec, c.qty + u].filter(Boolean).join(' · ')) + '</small></div>' +
         '<div class="stepper sm">' +
-          '<button class="stepb" type="button" data-bdec="' + esc(id) + '" aria-label="' + esc(it.name) + ' 수량 줄이기"><svg class="ic"><use href="#i-minus"/></svg></button>' +
-          '<input class="qty" type="number" inputmode="numeric" min="0" max="9999" step="1" value="' + c.qty + '" data-bqty="' + esc(id) + '" aria-label="' + esc(it.name) + ' 수량">' +
-          '<button class="stepb" type="button" data-binc="' + esc(id) + '" aria-label="' + esc(it.name) + ' 수량 늘리기"><svg class="ic"><use href="#i-plus"/></svg></button>' +
+          '<button class="stepb" type="button" data-bdec="' + esc(k) + '" aria-label="' + esc(it.name) + ' 수량 줄이기"><svg class="ic"><use href="#i-minus"/></svg></button>' +
+          '<input class="qty" type="number" inputmode="numeric" min="0" max="9999" step="1" value="' + c.qty + '" data-bqty="' + esc(k) + '" aria-label="' + esc(it.name) + ' 수량">' +
+          '<button class="stepb" type="button" data-binc="' + esc(k) + '" aria-label="' + esc(it.name) + ' 수량 늘리기"><svg class="ic"><use href="#i-plus"/></svg></button>' +
         '</div>' +
       '</div>';
     }).join('');
@@ -4144,18 +4398,151 @@ function syncSelfHeal(u, pw, force){
     try{ if(navigator.vibrate) navigator.vibrate(80); }catch(e){}
   }
 
+  /* ---------- 인식 엔진: BarcodeDetector 먼저, 안 되면 ZXing(내장 라이브러리) ---------- */
   function bcMakeDetector(){
     if(!('BarcodeDetector' in window)) return null;
-    try{ return new window.BarcodeDetector({ formats: BC_FORMATS }); }
+    var fmts = SCAN.formats && SCAN.formats.length ? SCAN.formats : BC_FORMATS;
+    try{ return new window.BarcodeDetector({ formats: fmts }); }
     catch(e){
       try{ return new window.BarcodeDetector(); }
       catch(e2){ return null; }
     }
   }
+  function bcZXReady(){ return !!(window.ZXing && window.ZXing.MultiFormatReader); }
+  /* ZXing 은 필요할 때만 받아 둔다 (vendor/zxing.min.js · 같은 사이트 안의 파일) */
+  function bcEnsureZX(){
+    if(bcZXReady()) return Promise.resolve(true);
+    if(SCAN.zxLoading) return SCAN.zxLoading;
+    SCAN.zxLoading = new Promise(function(resolve){
+      var s = document.createElement('script');
+      s.src = 'vendor/zxing.min.js';
+      s.async = true;
+      s.onload = function(){ SCAN.zxLoading = null; resolve(bcZXReady()); };
+      s.onerror = function(){ SCAN.zxLoading = null; resolve(false); };
+      document.head.appendChild(s);
+    });
+    return SCAN.zxLoading;
+  }
+  function bcZXReader(){
+    if(SCAN.zxReader) return SCAN.zxReader;
+    var Z = window.ZXing;
+    if(!Z || !Z.MultiFormatReader) return null;
+    var hints = new Map();
+    hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [
+      Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E,
+      Z.BarcodeFormat.CODE_128, Z.BarcodeFormat.CODE_39, Z.BarcodeFormat.QR_CODE
+    ]);
+    hints.set(Z.DecodeHintType.TRY_HARDER, true);
+    var r = new Z.MultiFormatReader();
+    r.setHints(hints);
+    SCAN.zxReader = r; SCAN.zxHints = hints;
+    return r;
+  }
+  function bcZXDecodeCanvas(cv){
+    var Z = window.ZXing, r = bcZXReader();
+    if(!Z || !r || !cv) return '';
+    try{
+      var lum = new Z.HTMLCanvasElementLuminanceSource(cv);
+      var bmp = new Z.BinaryBitmap(new Z.HybridBinarizer(lum));
+      var res = r.decode(bmp, SCAN.zxHints);
+      return res ? String(res.getText() || '').replace(/\s+/g, '') : '';
+    }catch(e){ return ''; }
+  }
+  function bcZXDecodeVideo(v){
+    if(!v || !v.videoWidth || !v.videoHeight) return '';
+    var cv = SCAN.zxCanvas;
+    if(!cv) cv = SCAN.zxCanvas = document.createElement('canvas');
+    var max = 1100;
+    var scale = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight));
+    var cw = Math.max(1, Math.round(v.videoWidth * scale)), ch = Math.max(1, Math.round(v.videoHeight * scale));
+    if(cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; }
+    var ctx = cv.getContext('2d', { willReadFrequently: true });
+    if(!ctx) return '';
+    try{ ctx.drawImage(v, 0, 0, cw, ch); }catch(e){ return ''; }
+    return bcZXDecodeCanvas(cv);
+  }
+  /* 이 브라우저에서 쓸 수 있는 엔진을 정한다 */
+  function bcPrepareEngine(){
+    return new Promise(function(resolve){
+      if(SCAN.engine === 'zx'){ resolve(bcZXReady() ? 'zx' : 'none'); return; }
+      if(SCAN.preferZX && bcZXReady()){ SCAN.detector = null; SCAN.engine = 'zx'; resolve('zx'); return; }
+      var hasBD = ('BarcodeDetector' in window);
+      if(!hasBD) return resolve(bcUseZX('이 브라우저는 기본 바코드 인식이 없어 내장 인식기로 읽습니다'));
+      var list = null;
+      try{
+        if(window.BarcodeDetector.getSupportedFormats) list = window.BarcodeDetector.getSupportedFormats();
+      }catch(e){}
+      Promise.resolve(list).then(function(fmts){
+        if(Array.isArray(fmts) && fmts.length){
+          fmts = BC_FORMATS.filter(function(f){ return fmts.indexOf(f) !== -1; });
+          if(fmts.length) SCAN.formats = fmts;
+          else return resolve(bcUseZX('이 브라우저가 상품 바코드를 읽지 못해 내장 인식기로 읽습니다'));
+        }
+        SCAN.detector = bcMakeDetector();
+        if(SCAN.detector){ SCAN.engine = 'native'; resolve('native'); return; }
+        resolve(bcUseZX('기본 인식기를 열지 못해 내장 인식기로 읽습니다'));
+      }, function(){
+        SCAN.detector = bcMakeDetector();
+        resolve(SCAN.detector ? 'native' : bcUseZX('기본 인식기를 열지 못해 내장 인식기로 읽습니다'));
+      });
+    });
+  }
+  /* 기본 인식기 대신 ZXing 으로 넘긴다. 준비되면 'zx', 아니면 'none' */
+  function bcUseZX(msg){
+    if(msg) bcSetMsg(msg + '…');
+    return bcEnsureZX().then(function(ok){
+      if(!ok){
+        SCAN.engine = 'none';
+        bcCameraFail('바코드 인식 기능을 불러오지 못했습니다. 아래 ‘사진으로 바코드 읽기’나 번호 입력을 써 주세요.');
+        return 'none';
+      }
+      SCAN.detector = null;
+      SCAN.engine = 'zx';
+      if(msg) bcPill('내장 인식기로 읽습니다', 'warn');
+      bcSetMsg('바코드를 네모 안에 맞춰 주세요');
+      return 'zx';
+    });
+  }
   function bcCodeOf(r){
     if(!r) return '';
     var v = (r.rawValue !== undefined && r.rawValue !== null) ? r.rawValue : r.data;
     return String(v == null ? '' : v).replace(/\s+/g, '');
+  }
+
+  /* ---------- 손전등 ---------- */
+  function bcTorchReset(){
+    SCAN.track = null; SCAN.torch = false;
+    var b = bcEl('bc-torch');
+    if(b){ b.style.display = 'none'; b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }
+  }
+  function bcTorchSetup(stream){
+    SCAN.track = null; SCAN.torch = false;
+    var b = bcEl('bc-torch');
+    var cap = null, t = null;
+    try{ t = stream && stream.getVideoTracks ? stream.getVideoTracks()[0] : null; }catch(e){ t = null; }
+    SCAN.track = t || null;
+    try{ cap = (t && t.getCapabilities) ? t.getCapabilities() : null; }catch(e){ cap = null; }
+    if(b){
+      b.style.display = (cap && cap.torch) ? 'grid' : 'none';
+      b.classList.remove('on');
+      b.setAttribute('aria-pressed', 'false');
+    }
+  }
+  function bcTorchToggle(){
+    var t = SCAN.track;
+    if(!t || !t.applyConstraints){ toast('이 기기에서는 손전등을 켤 수 없습니다', true); return; }
+    var on = !SCAN.torch;
+    var b = bcEl('bc-torch');
+    var p;
+    try{ p = t.applyConstraints({ advanced: [{ torch: on }] }); }catch(e){ p = null; }
+    Promise.resolve(p).then(function(){
+      SCAN.torch = on;
+      if(b){ b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    }, function(){
+      SCAN.torch = false;
+      if(b){ b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }
+      toast('이 기기에서는 손전등을 켤 수 없습니다', true);
+    });
   }
 
   function bcStopCamera(){
@@ -4169,6 +4556,7 @@ function syncSelfHeal(u, pw, force){
       try{ v.pause(); }catch(e){}
       try{ v.srcObject = null; }catch(e){}
     }
+    bcTorchReset();
     SCAN.busy = false;
   }
   function bcStopAll(){
@@ -4197,57 +4585,66 @@ function syncSelfHeal(u, pw, force){
   function bcStartCamera(){
     var stage = bcEl('bc-stage');
     if(stage) stage.classList.remove('off');
-    SCAN.detector = SCAN.detector || bcMakeDetector();
-    if(!SCAN.detector){
-      bcCameraFail('이 브라우저는 바코드 자동 인식을 지원하지 않습니다. 아래 ‘사진으로 바코드 읽기’나 번호 입력을 써 주세요.');
-      return;
-    }
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
       bcCameraFail('이 주소에서는 카메라를 열 수 없습니다. 사진으로 읽거나 번호를 직접 넣어 주세요.');
       return;
     }
     bcSetMsg('카메라를 켜는 중…');
-    var req;
+    bcPrepareEngine().then(function(engine){
+      if(!SCAN.open || engine === 'none') return null;
+      return bcGetStream().then(function(stream){
+        if(!SCAN.open){
+          try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+          return;
+        }
+        bcAttachStream(stream);
+      }, bcCameraError);
+    }).catch(function(){});
+  }
+  /* 초점·해상도까지 요청하고, 거부되면 더 단순한 설정으로 다시 시도한다 */
+  function bcGetStream(){
+    var tries = [
+      { audio:false, video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1280 }, height:{ ideal:720 }, advanced:[{ focusMode:'continuous' }] } },
+      { audio:false, video:{ facingMode:{ ideal:'environment' } } },
+      { audio:false, video:true }
+    ];
+    var i = 0;
+    function next(lastErr){
+      if(i >= tries.length) return Promise.reject(lastErr || new Error('camera'));
+      var c = tries[i++];
+      var p;
+      try{ p = navigator.mediaDevices.getUserMedia(c); }catch(e){ return next(e); }
+      return Promise.resolve(p).catch(function(e){ return next(e); });
+    }
+    return next();
+  }
+  function bcAttachStream(stream){
+    SCAN.stream = stream;
+    var v = bcEl('bc-video');
+    if(!v) return;
+    try{ v.srcObject = stream; }catch(e){}
+    v.setAttribute('playsinline','');
     try{
-      req = navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-    }catch(e){
-      bcCameraFail('카메라를 열지 못했습니다. 사진으로 읽거나 번호를 직접 넣어 주세요.');
-      return;
+      var pp = v.play();
+      if(pp && pp.catch) pp.catch(function(){});
+    }catch(e){}
+    bcTorchSetup(stream);
+    if(!SCAN.paused) bcSetMsg('바코드를 네모 안에 맞춰 주세요');
+    bcLoop();
+  }
+  function bcCameraError(err){
+    var n = (err && err.name) || '';
+    var m;
+    if(n === 'NotAllowedError' || n === 'SecurityError'){
+      m = '카메라 권한이 막혀 있습니다. 주소창의 자물쇠(설정)에서 카메라를 허용하거나, 사진으로 읽어 주세요.';
+    } else if(n === 'NotFoundError' || n === 'OverconstrainedError'){
+      m = '카메라를 찾지 못했습니다. 사진으로 읽거나 번호를 직접 넣어 주세요.';
+    } else if(/^file:/i.test(location.protocol)){
+      m = '파일로 연 화면(file://)에서는 카메라가 막힙니다. 사진으로 읽거나 번호를 직접 넣어 주세요.';
+    } else {
+      m = '카메라를 열지 못했습니다(' + ((err && err.message) || n || '오류') + '). 사진으로 읽어 주세요.';
     }
-    if(!req || !req.then){
-      bcCameraFail('카메라를 열지 못했습니다. 사진으로 읽거나 번호를 직접 넣어 주세요.');
-      return;
-    }
-    req.then(function(stream){
-      if(!SCAN.open){
-        try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
-        return;
-      }
-      SCAN.stream = stream;
-      var v = bcEl('bc-video');
-      if(!v) return;
-      try{ v.srcObject = stream; }catch(e){}
-      v.setAttribute('playsinline','');
-      try{
-        var pp = v.play();
-        if(pp && pp.catch) pp.catch(function(){});
-      }catch(e){}
-      if(!SCAN.paused) bcSetMsg('바코드를 네모 안에 맞춰 주세요');
-      bcLoop();
-    }, function(err){
-      var n = (err && err.name) || '';
-      var m;
-      if(n === 'NotAllowedError' || n === 'SecurityError'){
-        m = '카메라 권한이 막혀 있습니다. 주소창의 자물쇠(설정)에서 카메라를 허용하거나, 사진으로 읽어 주세요.';
-      } else if(n === 'NotFoundError' || n === 'OverconstrainedError'){
-        m = '카메라를 찾지 못했습니다. 사진으로 읽거나 번호를 직접 넣어 주세요.';
-      } else if(/^file:/i.test(location.protocol)){
-        m = '파일로 연 화면(file://)에서는 카메라가 막힙니다. 사진으로 읽거나 번호를 직접 넣어 주세요.';
-      } else {
-        m = '카메라를 열지 못했습니다(' + ((err && err.message) || n || '오류') + '). 사진으로 읽어 주세요.';
-      }
-      bcCameraFail(m);
-    });
+    bcCameraFail(m);
   }
 
   function bcPauseScan(){
@@ -4260,10 +4657,10 @@ function syncSelfHeal(u, pw, force){
   }
 
   function bcLoop(){
-    if(!SCAN.open || !SCAN.detector || SCAN.paused) return;
+    if(!SCAN.open || SCAN.paused || SCAN.engine === 'none') return;
     if(SCAN.raf){ cancelAnimationFrame(SCAN.raf); SCAN.raf = null; }
     function tick(ts){
-      if(!SCAN.open || !SCAN.detector || SCAN.paused) return;
+      if(!SCAN.open || SCAN.paused || SCAN.engine === 'none') return;
       SCAN.raf = requestAnimationFrame(tick);
       var now = (typeof ts === 'number' && ts) ? ts : bcNow();
       if(SCAN.busy || !SCAN.stream) return;
@@ -4273,18 +4670,42 @@ function syncSelfHeal(u, pw, force){
       if(!v || v.readyState < 2 || !v.videoWidth) return;
       SCAN.lastTry = now;
       SCAN.busy = true;
+      if(SCAN.engine === 'zx'){
+        var zc = bcZXDecodeVideo(v);
+        SCAN.busy = false;
+        if(zc) bcHandle(zc, 'camera');
+        return;
+      }
       var dp;
       try{ dp = SCAN.detector.detect(v); }
-      catch(e){ SCAN.busy = false; return; }
+      catch(e){ SCAN.busy = false; bcEngineMiss(); return; }
       if(!dp || !dp.then){ SCAN.busy = false; return; }
       dp.then(function(list){
         SCAN.busy = false;
-        if(!SCAN.open || !list || !list.length) return;
+        if(!SCAN.open) return;
+        if(!list || !list.length){ bcEngineMiss(); return; }
+        SCAN.fails = 0;
         var code = bcCodeOf(list[0]);
         if(code) bcHandle(code, 'camera');
-      }, function(){ SCAN.busy = false; });
+      }, function(){ SCAN.busy = false; bcEngineMiss(); });
     }
     SCAN.raf = requestAnimationFrame(tick);
+  }
+  /* 기본 인식기가 한 장도 못 읽은 채 ~8초가 지나면 내장 인식기로 한 번 바꿔 본다
+     (웹뷰·특정 기기에서 BarcodeDetector 가 있기만 하고 동작하지 않는 경우) */
+  function bcEngineMiss(){
+    SCAN.fails = (SCAN.fails || 0) + 1;
+    if(SCAN.fails >= 40 && !SCAN.triedZx && !SCAN.paused){
+      SCAN.triedZx = true;
+      SCAN.preferZX = true;
+      bcPill('인식이 더뎌 다른 방식으로 다시 시도합니다', 'warn');
+      bcUseZX('인식이 더뎌 내장 인식기로 읽습니다').then(function(engine){
+        if(engine === 'zx'){
+          SCAN.fails = 0;
+          if(SCAN.stream && !SCAN.paused) bcLoop();
+        }
+      });
+    }
   }
 
   /* EAN-13 / UPC-A differ by one leading zero in some scanners */
@@ -4415,12 +4836,18 @@ function syncSelfHeal(u, pw, force){
   /* ---------- 담기 · 같은 바코드 후보 고르기 (1탭) ---------- */
   var PICK = { on: false, code: '', list: [], exact: [], pend: [] };
   function bcItemLabel(it){ return it.name + (it.spec ? ' (' + it.spec + ')' : ''); }
+  /* 지금 스캔 모드(발주/반품)에 맞는 장바구니 열쇠·줄 */
+  function bcCartKey(it){ return SCAN.ret ? retKey(it.id) : it.id; }
+  function bcLineOf(it){ return G.cart[bcCartKey(it)] || null; }
   function bcAddItem(it){
-    var prev = G.cart[it.id];
+    var key = bcCartKey(it);
+    var prev = G.cart[key];
     var qty = ((prev && prev.qty) ? prev.qty : 0) + 1;
     var unit = (prev && prev.unit) || it.unit || '봉';
-    G.cart[it.id] = { qty: qty, unit: unit, seq: (prev && prev.seq > 0) ? prev.seq : nextSeq() };
-    bcMarkAdded(it.id);
+    var line = { qty: qty, unit: unit, seq: (prev && prev.seq > 0) ? prev.seq : nextSeq() };
+    if(SCAN.ret) line.ret = 1;
+    G.cart[key] = line;
+    bcMarkAdded(key);
     bcRenderAdded();
     if(G.onlyOrdered) renderCatalog();
     renderBar();
@@ -4428,15 +4855,17 @@ function syncSelfHeal(u, pw, force){
   }
   /* +1 담은 뒤의 안내(알림·알약·배너) — 한 개짜리 스캔과 후보 선택이 같은 화면을 쓴다 */
   function bcAfterAdd(it, code, qty){
-    var unit = (G.cart[it.id] && G.cart[it.id].unit) || it.unit || '봉';
+    var line = bcLineOf(it);
+    var unit = (line && line.unit) || it.unit || '봉';
     var label = bcItemLabel(it);
+    var rt = SCAN.ret ? '반품 ' : '';
     bcBeep(); bcBuzz();
-    bcPill('✓ ' + label + ' 담김 · 현재 ' + qty + unit);
+    bcPill('✓ ' + rt + label + ' 담김 · 현재 ' + qty + unit, SCAN.ret ? 'ret' : '');
     var next = bcPhotoNext();
     bcShowHit({
       kind: 'ok',
       name: (next ? '✓ ' : '') + label,
-      sub: '+1 담김 · 현재 ' + qty + unit + (next ? ' · ‘다음 바코드 찍기’를 누르세요' : ''),
+      sub: (SCAN.ret ? '[반품] ' : '') + '+1 담김 · 현재 ' + qty + unit + (next ? ' · ‘다음 바코드 찍기’를 누르세요' : ''),
       code: code,
       acts: bcActs([
         { label:'수량 입력하기', cls: next ? 'btn soft' : 'btn primary', act:'done' },
@@ -4444,7 +4873,8 @@ function syncSelfHeal(u, pw, force){
       ])
     });
     bcSetMsg(next ? '사진에서 담았습니다 · ‘📷 다음 바코드 찍기’로 이어서 찍으세요'
-                   : '계속 비추면 다음 바코드를 읽습니다');
+                   : (SCAN.ret ? '반품으로 담는 중입니다 · 계속 비추면 다음 바코드를 읽습니다' : '계속 비추면 다음 바코드를 읽습니다'));
+    renderModeBar();
   }
   function bcPickLastMap(){
     try{ var v = lastView(); return (v && v.map) ? v.map : {}; }catch(e){ return {}; }
@@ -4474,7 +4904,8 @@ function syncSelfHeal(u, pw, force){
     PICK.code = bcDigits(code) || String(code || '');
     PICK.exact = cand.exact.slice();
     PICK.list = cand.all.map(function(it){
-      return { item: it, exact: cand.exact.indexOf(it) >= 0, lastQty: (last[it.id] && last[it.id].qty) || 0 };
+      var lp = last[it.id] || last[retKey(it.id)];
+      return { item: it, exact: cand.exact.indexOf(it) >= 0, lastQty: (lp && lp.qty) || 0 };
     });
     var sub = bcEl('bcp-sub');
     if(sub) sub.textContent = '바코드 ' + PICK.code + ' · 후보 ' + PICK.list.length + '개';
@@ -4513,8 +4944,9 @@ function syncSelfHeal(u, pw, force){
     var code = PICK.code;
     var qty = bcAddItem(it);
     bcAfterAdd(it, code, qty);
-    var unit = (G.cart[it.id] && G.cart[it.id].unit) || it.unit || '봉';
-    toast(bcItemLabel(it) + ' 담았습니다 · 현재 ' + qty + unit);
+    var line = bcLineOf(it);
+    var unit = (line && line.unit) || it.unit || '봉';
+    toast((SCAN.ret ? '[반품] ' : '') + bcItemLabel(it) + ' 담았습니다 · 현재 ' + qty + unit);
     /* 담은 바코드가 화면에 남아 있어도 곧바로 같은 창이 또 뜨지 않게 잠깐 쉰다 */
     SCAN.pickHold = { code: bcDigits(code), until: bcNow() + 2200 };
     bcPickDone(true);
@@ -4667,20 +5099,23 @@ function syncSelfHeal(u, pw, force){
     };
     G.items.push(copy);
     saveItems();
-    var prev = G.cart[copy.id];
+    var key = bcCartKey(copy);
+    var prev = G.cart[key];
     var qty = ((prev && prev.qty) ? prev.qty : 0) + 1;
-    G.cart[copy.id] = { qty: qty, unit: (prev && prev.unit) || copy.unit, seq: (prev && prev.seq > 0) ? prev.seq : nextSeq() };
-    bcMarkAdded(copy.id);
+    var line = { qty: qty, unit: (prev && prev.unit) || copy.unit, seq: (prev && prev.seq > 0) ? prev.seq : nextSeq() };
+    if(SCAN.ret) line.ret = 1;
+    G.cart[key] = line;
+    bcMarkAdded(key);
     bcRenderAdded();
     renderCatalog(); renderItemRows(); renderBar();
     bcBeep(); bcBuzz();
     var label2 = copy.name + (copy.spec ? ' (' + copy.spec + ')' : '');
-    bcPill('✓ ' + label2 + ' 등록 · 현재 ' + qty + G.cart[copy.id].unit);
+    bcPill('✓ ' + (SCAN.ret ? '반품 ' : '') + label2 + ' 등록 · 현재 ' + qty + G.cart[key].unit, SCAN.ret ? 'ret' : '');
     var next2 = bcPhotoNext();
     bcShowHit({
       kind: 'ok',
       name: label2,
-      sub: '이 거래처 품목에 등록하고 +1 담음 · 현재 ' + qty + G.cart[copy.id].unit + (next2 ? ' · ‘다음 바코드 찍기’를 누르세요' : ''),
+      sub: '이 거래처 품목에 등록하고 +1 담음' + (SCAN.ret ? ' · 반품' : '') + ' · 현재 ' + qty + G.cart[key].unit + (next2 ? ' · ‘다음 바코드 찍기’를 누르세요' : ''),
       code: e.code,
       acts: bcActs([
         { label:'수량 입력하기', cls: next2 ? 'btn soft' : 'btn primary', act:'done' },
@@ -4720,46 +5155,54 @@ function syncSelfHeal(u, pw, force){
     setTimeout(function(){ var n = bcEl('fi-name'); if(n) n.focus(); }, 240);
   }
 
+  /* 사진 한 장에서 바코드 찾기 — BarcodeDetector 가 있으면 그것으로, 없으면 ZXing 으로.
+     사진이 돌아가 있을 수 있어 0/90/270/180도로 돌려 가며 한 번씩 본다. */
   function bcDetectImage(det, img){
-    function detectOn(src){
-      var dp;
-      try{ dp = det.detect(src); }
-      catch(e){ return Promise.resolve(''); }
-      return Promise.resolve(dp).then(function(list){
-        if(list && list.length){ return bcCodeOf(list[0]) || ''; }
-        return '';
-      }, function(){ return ''; });
-    }
-    return detectOn(img).then(function(code){
-      if(code) return code;
-      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-      if(!w || !h) return '';
-      var max = 1400;
-      var scale = Math.min(1, max / Math.max(w, h));
-      var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
-      var angles = [0, 90, 270, 180];
-      var i = 0;
-      function next(){
-        if(i >= angles.length) return '';
-        var a = angles[i++];
-        try{
-          var rot = (a === 90 || a === 270);
-          var cv = document.createElement('canvas');
-          cv.width = rot ? ch : cw; cv.height = rot ? cw : ch;
-          var ctx = cv.getContext('2d');
-          if(!ctx) return '';
-          ctx.fillStyle = '#fff';
-          ctx.fillRect(0, 0, cv.width, cv.height);
-          ctx.save();
-          ctx.translate(cv.width/2, cv.height/2);
-          ctx.rotate(a * Math.PI / 180);
-          ctx.drawImage(img, -cw/2, -ch/2, cw, ch);
-          ctx.restore();
-        }catch(e){ return next(); }
-        return detectOn(cv).then(function(c2){ return c2 ? c2 : next(); });
+    function decodeCanvas(cv){
+      if(det){
+        var dp;
+        try{ dp = det.detect(cv); }
+        catch(e){ return Promise.resolve(''); }
+        return Promise.resolve(dp).then(function(list){
+          if(list && list.length){ return bcCodeOf(list[0]) || ''; }
+          return '';
+        }, function(){ return ''; });
       }
-      return next();
-    });
+      return Promise.resolve(bcZXDecodeCanvas(cv));
+    }
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    if(!w || !h) return Promise.resolve('');
+    var max = 1400;
+    var scale = Math.min(1, max / Math.max(w, h));
+    var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+    var angles = [0, 90, 270, 180];
+    var i = 0;
+    function next(){
+      if(i >= angles.length) return Promise.resolve('');
+      var a = angles[i++];
+      var cv = null;
+      try{
+        var rot = (a === 90 || a === 270);
+        cv = document.createElement('canvas');
+        cv.width = rot ? ch : cw; cv.height = rot ? cw : ch;
+        var ctx = cv.getContext('2d');
+        if(!ctx) return next();
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.save();
+        ctx.translate(cv.width/2, cv.height/2);
+        ctx.rotate(a * Math.PI / 180);
+        ctx.drawImage(img, -cw/2, -ch/2, cw, ch);
+        ctx.restore();
+      }catch(e){ return next(); }
+      return decodeCanvas(cv).then(function(c){ return c ? c : next(); });
+    }
+    return next();
+  }
+  /* 사진 읽기에 쓸 엔진을 준비한다 */
+  function bcPhotoEngine(){
+    if(SCAN.detector || bcZXReady()) return Promise.resolve(true);
+    return bcEnsureZX();
   }
 
   function bcFileList(files){
@@ -4771,7 +5214,7 @@ function syncSelfHeal(u, pw, force){
   /* 사진 한 장 → 바코드 번호 (못 찾으면 '') */
   function bcDecodeFileAsync(file, det){
     return new Promise(function(resolve){
-      if(!file || !det){ resolve(''); return; }
+      if(!file){ resolve(''); return; }
       var url;
       try{ url = URL.createObjectURL(file); }catch(e){ resolve(''); return; }
       var img = new Image();
@@ -4792,29 +5235,31 @@ function syncSelfHeal(u, pw, force){
 
   function bcDecodeFile(file){
     if(!file){ return; }
-    var det = SCAN.detector || bcMakeDetector();
-    if(!det){
-      bcSetMsg('이 브라우저는 사진 바코드 읽기를 지원하지 않습니다. 번호를 직접 넣어 주세요.');
-      toast('사진 인식을 지원하지 않는 브라우저입니다', true);
-      return;
-    }
     bcHideHit();
-    bcSetMsg('사진에서 바코드를 찾는 중…');
-    bcDecodeFileAsync(file, det).then(function(code){
-      if(code){
-        bcHandle(code, 'photo');
-      } else {
-        var next = bcPhotoNext();
-        bcSetMsg('사진에서 바코드를 찾지 못했습니다 · ‘📷 다음 바코드 찍기’로 다시 찍어 보세요');
-        toast('바코드를 찾지 못했습니다 · ‘📷 다음 바코드 찍기’로 다시 찍어 보세요', true);
-        bcShowHit({
-          kind: 'warn',
-          name: '바코드를 찾지 못했습니다',
-          sub: next ? '바코드가 크게 보이게 다시 찍어 보세요' : '사진이 흐리면 바코드가 크게 보이게 다시 찍어 보세요',
-          code: '',
-          acts: bcActs([{ label:'닫기', cls:'btn ghost2', act:'close' }])
-        });
+    bcSetMsg('사진에서 바코드를 찾고 있어요…');
+    bcPhotoEngine().then(function(ok){
+      if(!ok){
+        bcSetMsg('이 브라우저는 사진 바코드 읽기를 지원하지 않습니다. 번호를 직접 넣어 주세요.');
+        toast('사진 인식을 지원하지 않는 브라우저입니다', true);
+        return;
       }
+      bcSetMsg('사진에서 바코드를 찾는 중…');
+      bcDecodeFileAsync(file, SCAN.detector || null).then(function(code){
+        if(code){
+          bcHandle(code, 'photo');
+        } else {
+          var next = bcPhotoNext();
+          bcSetMsg('사진에서 바코드를 찾지 못했습니다 · ‘📷 다음 바코드 찍기’로 다시 찍어 보세요');
+          toast('바코드를 찾지 못했습니다 · ‘📷 다음 바코드 찍기’로 다시 찍어 보세요', true);
+          bcShowHit({
+            kind: 'warn',
+            name: '바코드를 찾지 못했습니다',
+            sub: next ? '바코드가 크게 보이게 다시 찍어 보세요' : '사진이 흐리면 바코드가 크게 보이게 다시 찍어 보세요',
+            code: '',
+            acts: bcActs([{ label:'닫기', cls:'btn ghost2', act:'close' }])
+          });
+        }
+      });
     });
   }
 
@@ -4823,56 +5268,58 @@ function syncSelfHeal(u, pw, force){
     var arr = bcFileList(files);
     if(!arr.length) return;
     if(arr.length === 1 || SCAN.mode === 'item'){ bcDecodeFile(arr[0]); return; }
-    var det = SCAN.detector || bcMakeDetector();
-    if(!det){
-      bcSetMsg('이 브라우저는 사진 바코드 읽기를 지원하지 않습니다. 번호를 직접 넣어 주세요.');
-      toast('사진 인식을 지원하지 않는 브라우저입니다', true);
-      return;
-    }
     if(SCAN.multiBusy){ toast('사진을 읽는 중입니다 · 잠시만 기다려 주세요', true); return; }
-    SCAN.multiBusy = true;
-    bcHideHit();
-    var total = arr.length, i = 0, ok = 0;
-    function step(){
-      if(i >= total){ finish(); return; }
-      bcSetMsg('사진 ' + (i + 1) + '/' + total + '장에서 바코드를 찾는 중…');
-      bcDecodeFileAsync(arr[i], det).then(function(code){
-        i++;
-        if(code){ ok++; bcHandle(code, 'photo'); }
-        step();
-      });
-    }
-    function finish(){
-      SCAN.multiBusy = false;
-      var miss = total - ok;
+    bcPhotoEngine().then(function(ok){
       if(!ok){
-        var next = bcPhotoNext();
-        bcSetMsg('사진 ' + total + '장에서 바코드를 찾지 못했습니다');
-        toast('바코드를 찾지 못했습니다 · ‘📷 다음 바코드 찍기’로 다시 찍어 보세요', true);
-        bcShowHit({
-          kind: 'warn',
-          name: '바코드를 찾지 못했습니다',
-          sub: '사진 ' + total + '장에서 바코드를 못 찾았습니다 · 다시 찍어 보세요',
-          code: '',
-          acts: bcActs([{ label:'닫기', cls:'btn ghost2', act:'close' }])
-        });
+        bcSetMsg('이 브라우저는 사진 바코드 읽기를 지원하지 않습니다. 번호를 직접 넣어 주세요.');
+        toast('사진 인식을 지원하지 않는 브라우저입니다', true);
         return;
       }
-      bcSetMsg('사진 ' + total + '장 중 ' + ok + '장에서 바코드를 읽어 담았습니다' + (miss ? (' · ' + miss + '장은 못 읽음') : ''));
-      toast('사진 ' + total + '장 중 ' + ok + '장에서 바코드를 읽어 담았습니다');
-      bcShowHit({
-        kind: miss ? 'warn' : 'ok',
-        name: '✓ ' + ok + '장에서 바코드를 읽어 담았습니다',
-        sub: miss ? (miss + '장은 바코드를 못 찾았습니다 · 다시 찍어 보세요') : '아래 목록에서 수량을 고칠 수 있습니다',
-        code: '',
-        acts: bcActs([
-          { label:'수량 입력하기', cls: miss ? 'btn soft' : 'btn primary', act:'done' },
-          { label:'닫기', cls:'btn ghost2', act:'close' }
-        ])
-      });
-      if(miss) toast(miss + '장은 바코드를 못 찾았습니다', true);
-    }
-    step();
+      var det = SCAN.detector || null;
+      SCAN.multiBusy = true;
+      bcHideHit();
+      var total = arr.length, i = 0, okN = 0;
+      function step(){
+        if(i >= total){ finish(); return; }
+        bcSetMsg('사진 ' + (i + 1) + '/' + total + '장에서 바코드를 찾는 중…');
+        bcDecodeFileAsync(arr[i], det).then(function(code){
+          i++;
+          if(code){ okN++; bcHandle(code, 'photo'); }
+          step();
+        });
+      }
+      function finish(){
+        SCAN.multiBusy = false;
+        var miss = total - okN;
+        if(!okN){
+          var next = bcPhotoNext();
+          bcSetMsg('사진 ' + total + '장에서 바코드를 찾지 못했습니다');
+          toast('바코드를 찾지 못했습니다 · ‘📷 다음 바코드 찍기’로 다시 찍어 보세요', true);
+          bcShowHit({
+            kind: 'warn',
+            name: '바코드를 찾지 못했습니다',
+            sub: '사진 ' + total + '장에서 바코드를 못 찾았습니다 · 다시 찍어 보세요',
+            code: '',
+            acts: bcActs([{ label:'닫기', cls:'btn ghost2', act:'close' }])
+          });
+          return;
+        }
+        bcSetMsg('사진 ' + total + '장 중 ' + okN + '장에서 바코드를 읽어 담았습니다' + (miss ? (' · ' + miss + '장은 못 읽음') : ''));
+        toast('사진 ' + total + '장 중 ' + okN + '장에서 바코드를 읽어 담았습니다');
+        bcShowHit({
+          kind: miss ? 'warn' : 'ok',
+          name: '✓ ' + okN + '장에서 바코드를 읽어 담았습니다',
+          sub: miss ? (miss + '장은 바코드를 못 찾았습니다 · 다시 찍어 보세요') : '아래 목록에서 수량을 고칠 수 있습니다',
+          code: '',
+          acts: bcActs([
+            { label:'수량 입력하기', cls: miss ? 'btn soft' : 'btn primary', act:'done' },
+            { label:'닫기', cls:'btn ghost2', act:'close' }
+          ])
+        });
+        if(miss) toast(miss + '장은 바코드를 못 찾았습니다', true);
+      }
+      step();
+    });
   }
 
   function bcManual(){
@@ -4905,6 +5352,9 @@ function syncSelfHeal(u, pw, force){
 
   function bcOpen(mode){
     SCAN.mode = (mode === 'item') ? 'item' : 'catalog';
+    SCAN.ret = (SCAN.mode === 'catalog') ? !!G.rmode : false;
+    if(SCAN.mode === 'catalog') G.rmode = SCAN.ret;
+    SCAN.engine = 'none'; SCAN.detector = null; SCAN.fails = 0; SCAN.triedZx = false;
     SCAN.lastCode = ''; SCAN.lastAt = 0; SCAN.holdUntil = 0; SCAN.lastTry = 0; SCAN.paused = false;
     SCAN.cool = {}; SCAN.added = []; SCAN.lastHit = '';
     if(SCAN.pillT){ clearTimeout(SCAN.pillT); SCAN.pillT = null; }
@@ -4925,11 +5375,15 @@ function syncSelfHeal(u, pw, force){
     SCAN.multiBusy = false;
     var stage = bcEl('bc-stage'); if(stage) stage.classList.remove('off');
     var done = bcEl('btn-bc-done'); if(done) done.style.display = (SCAN.mode === 'item') ? 'none' : '';
+    var msw = bcEl('bc-mode-sw'); if(msw) msw.style.display = (SCAN.mode === 'item') ? 'none' : '';
     bcRenderAdded();
+    renderModeBar();
     var sub = bcEl('bc-sub');
     if(sub) sub.textContent = (SCAN.mode === 'item')
       ? '바코드를 비추면 품목 관리의 바코드 칸에 넣습니다.'
-      : '바코드를 계속 비추면 하나씩 담깁니다 · 다 찍고 ‘스캔 완료’를 누르세요.';
+      : (SCAN.ret
+          ? '반품으로 담습니다 · 바코드를 비추면 하나씩 [반품]으로 담깁니다.'
+          : '바코드를 계속 비추면 하나씩 담깁니다 · 다 찍고 ‘스캔 완료’를 누르세요.');
     bcSetMsg('카메라를 준비하는 중…');
     openSheet('modal-barcode');
     SCAN.open = true;
@@ -5331,7 +5785,10 @@ function syncSelfHeal(u, pw, force){
       var u = e.target.closest('[data-unit]');
       if(u){
         var id3 = u.getAttribute('data-unit');
-        if(!G.cart[id3]) G.cart[id3] = { qty: 1, unit: u.value, seq: nextSeq() };
+        if(!G.cart[id3]){
+          G.cart[id3] = { qty: 1, unit: u.value, seq: nextSeq() };
+          if(isRetKey(id3)) G.cart[id3].ret = 1;
+        }
         else G.cart[id3].unit = u.value;
         setQty(id3, G.cart[id3].qty);
         bcRenderAdded();
@@ -5343,8 +5800,22 @@ function syncSelfHeal(u, pw, force){
       resetCart({});
       G.onlyOrdered = false;
       renderPills(); renderCatalog(); renderBar();
-      toast('담은 품목을 비웠습니다');
+      toast('발주·반품 담은 품목을 모두 비웠습니다');
     });
+
+    /* 담기 구분: 발주 / 반품 */
+    $('#mode-sw').addEventListener('click', function(e){
+      var b = e.target.closest('[data-mode]');
+      if(!b) return;
+      setRetMode(b.getAttribute('data-mode') === 'ret');
+    });
+    $('#bc-mode-sw').addEventListener('click', function(e){
+      var b = e.target.closest('[data-bcmode]');
+      if(!b) return;
+      setScanRet(b.getAttribute('data-bcmode') === 'ret');
+    });
+    var torchBtn = $('#bc-torch');
+    if(torchBtn) torchBtn.addEventListener('click', bcTorchToggle);
 
     // photo inputs
     $('#file-camera').addEventListener('change', function(){
@@ -5397,14 +5868,31 @@ function syncSelfHeal(u, pw, force){
         var bp = photoById(un.getAttribute('data-punmerge'));
         if(bp){
           var itm = bp.matchId ? itemById(bp.matchId) : null;
-          var cc = bp.matchId ? G.cart[bp.matchId] : null;
+          var ck = bp.matchId ? (bp.ret ? retKey(bp.matchId) : bp.matchId) : '';
+          var cc = ck ? G.cart[ck] : null;
           if(itm && cc){
             var left = Math.max(0, cc.qty - 1);
-            if(left > 0) cc.qty = left; else delete G.cart[itm.id];
+            if(left > 0) cc.qty = left; else delete G.cart[ck];
           }
           bp.qty = 1;
           saveCarts(); renderPhotos(); renderCatalog(); renderBar();
           toast('사진 줄로 되돌렸습니다 · 수량은 사진 칸에서 고치세요');
+        }
+        return;
+      }
+      var rt = e.target.closest('[data-pret]');
+      if(rt){
+        var rp = photoById(rt.getAttribute('data-pret'));
+        if(rp){
+          var rck = rp.matchId ? (rp.ret ? retKey(rp.matchId) : rp.matchId) : '';
+          var rln = rck ? G.cart[rck] : null;
+          if(rp.matchId && rln && rln.qty > 0){
+            toast('이미 ' + (rp.ret ? '반품' : '발주') + '에 담겼습니다 · ‘사진 줄로’를 먼저 누르면 바꿀 수 있어요', true);
+            return;
+          }
+          rp.ret = !rp.ret;
+          renderPhotos();
+          toast(rp.ret ? '이 사진을 반품으로 담습니다' : '이 사진을 발주로 담습니다');
         }
         return;
       }
@@ -5672,7 +6160,7 @@ function syncSelfHeal(u, pw, force){
       if(v > 9999) v = 9999;
       setQty(id, v, true);
       if(v > 9999) q.value = 9999;
-      var it = itemById(id), c = G.cart[id];
+      var it = itemById(keyItemId(id)), c = G.cart[id];
       var sm = q.closest('.bcrow') ? q.closest('.bcrow').querySelector('small') : null;
       if(sm) sm.textContent = [it && it.spec, c ? (c.qty + (c.unit || (it && it.unit) || '봉')) : ''].filter(Boolean).join(' · ');
       var s = bcAddedSum();

@@ -277,16 +277,19 @@
   /* 기기마다 기본 품목 id 가 달라도 같은 품목을 하나로 보기 위한 이름표 */
   function prodKey(it) { return [it.name || '', it.spec || '', it.barcode || ''].join('|'); }
 
-  /* 다른 기기 품목 id 로 들어온 장바구니 줄을 이 기기 id 로 잇는다 */
+  /* 다른 기기 품목 id 로 들어온 장바구니 줄을 이 기기 id 로 잇는다
+     (반품 줄은 'r:' + 품목id 열쇠를 쓰므로 앞의 'r:' 을 떼고 이어 붙인다) */
   function aliasCarts(carts) {
     var changed = 0, out = {};
     Object.keys(carts || {}).forEach(function (sid) {
       var c = carts[sid] || {}, n = {};
       Object.keys(c).forEach(function (iid) {
-        var to = META.alias[iid];
-        if (!to || to === iid) { n[iid] = c[iid]; return; }
-        var t = n[to], v = c[iid];
-        if (!t || (v && (v.qty || 0) > (t.qty || 0))) n[to] = v;
+        var ret = iid.indexOf('r:') === 0, raw = ret ? iid.slice(2) : iid;
+        var to = META.alias[raw];
+        if (!to || to === raw) { n[iid] = c[iid]; return; }
+        var key = ret ? 'r:' + to : to;
+        var t = n[key], v = c[iid];
+        if (!t || (v && (v.qty || 0) > (t.qty || 0))) n[key] = v;
         changed++;
       });
       out[sid] = n;
