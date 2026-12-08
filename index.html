@@ -3187,13 +3187,14 @@ function syncSelfHeal(u, pw, force){
     if(/^\d{13}$/.test(d)) return d.slice(0,7) + ' ' + d.slice(7,9) + ' ' + d.slice(9,13);
     return raw;
   }
-  /* 품목 (용량)_7자리 2자리 4자리 — 이름에 이미 규격이 들어 있으면 괄호를 겹치지 않는다 */
-  function lineLabel(l){
+  /* 품목 (용량)_7자리 2자리 4자리 — 이름에 이미 규격이 들어 있으면 괄호를 겹치지 않는다
+     plain=true 면 [반품] 꼬리표를 붙이지 않는다(발주서 안에서 반품 칸이 이미 구분해 줄 때) */
+  function lineLabel(l, plain){
     var nm = String(l.name || '').trim();
     var sp = String(l.spec || '').trim();
     if(sp && nm.indexOf(sp) === -1) nm += ' (' + sp + ')';
     var bc = fmtBarcode(l.barcode);
-    return (l.ret ? '[반품] ' : '') + nm + (bc ? '_' + bc : '') + (l.photo ? ' [사진]' : '');
+    return ((l.ret && !plain) ? '[반품] ' : '') + nm + (bc ? '_' + bc : '') + (l.photo ? ' [사진]' : '');
   }
   /* 반품이 없으면 예전 그대로, 반품이 있으면 [발주] · [반품] 칸을 나눠 보낸다 */
   function buildOrderText(){
@@ -3217,12 +3218,12 @@ function syncSelfHeal(u, pw, force){
     }
     if(norm.length){
       out.push('[발주]');
-      norm.forEach(function(l, i){ out.push((i+1) + '. ' + lineLabel(l) + ' — ' + l.qty + l.unit); });
+      norm.forEach(function(l, i){ out.push((i+1) + '. ' + lineLabel(l, true) + ' — ' + l.qty + l.unit); });
       out.push('발주 합계 ' + t.nTypes + '종 · 수량 ' + t.nQty);
       out.push('');
     }
     out.push('[반품]');
-    rets.forEach(function(l, i){ out.push((i+1) + '. ' + lineLabel(l) + ' — ' + l.qty + l.unit); });
+    rets.forEach(function(l, i){ out.push((i+1) + '. ' + lineLabel(l, true) + ' — ' + l.qty + l.unit); });
     out.push('반품 합계 ' + t.rTypes + '종 · 수량 ' + t.rQty);
     out.push('');
     out.push('전체 ' + t.types + '종 · 수량 ' + t.qty);
