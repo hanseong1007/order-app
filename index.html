@@ -3479,8 +3479,9 @@ function syncSelfHeal(u, pw, force){
       if(!hit && l.name) hit = findByNameSpec(l.name, l.spec);
       seqN++;
       if(hit){
-        G.cart[l.ret ? retKey(hit.id) : hit.id] = { qty: l.qty, unit: l.unit, seq: seqN, ret: l.ret ? 1 : undefined };
-        if(!l.ret) delete G.cart[hit.id].ret;
+        var hk = l.ret ? retKey(hit.id) : hit.id;
+        G.cart[hk] = { qty: l.qty, unit: l.unit, seq: seqN };
+        if(l.ret) G.cart[hk].ret = 1;
       } else {
         G.photos.push({ id: uid('ph'), dataUrl:'', name: l.name, spec: l.spec || '', qty: l.qty, unit: l.unit, seq: seqN, ret: !!l.ret });
       }
