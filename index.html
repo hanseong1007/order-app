@@ -4411,17 +4411,38 @@ function syncSelfHeal(u, pw, force){
     }
   }
   function bcZXReady(){ return !!(window.ZXing && window.ZXing.MultiFormatReader); }
+  /* ZXing 파일 주소 — /order-app 처럼 끝 슬래시 없이 열어도 같은 폴더 안의 파일을 찾는다 */
+  function bcZXSrcs(){
+    var srcs = [];
+    try{
+      var p = String(location.pathname || '/').replace(/index\.html?$/i, '');
+      if(p.charAt(p.length - 1) !== '/') p += '/';
+      srcs.push(p + 'vendor/zxing.min.js');
+    }catch(e){}
+    srcs.push('/order-app/vendor/zxing.min.js');
+    /* 배포본에 이 파일이 빠졌을 때를 대비한 예비 사본 (GitHub Pages · CORS 허용) */
+    srcs.push('https://hanseong1007.github.io/order-app/vendor/zxing.min.js');
+    var out = [];
+    for(var i=0;i<srcs.length;i++){ if(srcs[i] && out.indexOf(srcs[i]) === -1) out.push(srcs[i]); }
+    return out;
+  }
   /* ZXing 은 필요할 때만 받아 둔다 (vendor/zxing.min.js · 같은 사이트 안의 파일) */
   function bcEnsureZX(){
     if(bcZXReady()) return Promise.resolve(true);
     if(SCAN.zxLoading) return SCAN.zxLoading;
     SCAN.zxLoading = new Promise(function(resolve){
-      var s = document.createElement('script');
-      s.src = 'vendor/zxing.min.js';
-      s.async = true;
-      s.onload = function(){ SCAN.zxLoading = null; resolve(bcZXReady()); };
-      s.onerror = function(){ SCAN.zxLoading = null; resolve(false); };
-      document.head.appendChild(s);
+      var srcs = bcZXSrcs(), i = 0;
+      function done(ok){ SCAN.zxLoading = null; resolve(ok); }
+      function next(){
+        if(i >= srcs.length) return done(bcZXReady());
+        var s = document.createElement('script');
+        s.src = srcs[i++];
+        s.async = true;
+        s.onload = function(){ if(bcZXReady()) return done(true); next(); };
+        s.onerror = function(){ next(); };
+        document.head.appendChild(s);
+      }
+      next();
     });
     return SCAN.zxLoading;
   }
