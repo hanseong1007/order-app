@@ -463,6 +463,19 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.5}
 }
 .scanbtn:active{filter:brightness(.96)}
 .scanbtn svg.ic{width:17px;height:17px}
+/* 🏷️ 라벨 촬영 — 바코드 스캔(초록 채움)과 한눈에 다르게(노란 점선 테두리) */
+.labelbtn{
+  flex:0 0 auto;min-height:46px;padding:0 11px;border-radius:12px;border:1.5px dashed #c78a12;
+  background:#fff8e7;color:#8a5a00;font-size:12.5px;font-weight:800;
+  display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;letter-spacing:-.02em;
+}
+.labelbtn:active{background:#ffefc4}
+.labelbtn .lb-e{font-size:15px;line-height:1}
+.labelmini{padding:0 8px;font-size:15px}
+@media (max-width:430px){
+  .labelbtn{padding:0 8px;font-size:11.5px;gap:4px}
+}
+@media (max-width:365px){ .labelbtn .lb-t{display:none} }
 .scanfield{display:flex;align-items:center;gap:6px}
 .scanfield .inp2{flex:1 1 auto;min-width:0}
 .miniscan{
@@ -761,6 +774,7 @@ body.locked .authgate{display:block}
 <body class="locked">
 <script src="/sec.js"></script>
 <script src="sync-order.js?v=2"></script>
+<script src="label-scan.js?v=1"></script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -893,6 +907,9 @@ body.locked .authgate{display:block}
           </div>
           <button class="scanbtn" id="btn-scan-catalog" type="button" aria-label="바코드 스캔">
             <svg class="ic"><use href="#i-barcode"/></svg>바코드 스캔
+          </button>
+          <button class="labelbtn" id="btn-label-catalog" type="button" aria-label="라벨 촬영 (품명·용량)" title="라벨 촬영 — 흰색 스티커 라벨을 찍으면 품명·용량·소비기한을 읽어 채웁니다">
+            <span class="lb-e">🏷️</span><span class="lb-t">라벨 촬영</span>
           </button>
         </div>
         <div class="modebar" id="mode-bar">
@@ -1055,6 +1072,7 @@ body.locked .authgate{display:block}
             <button class="miniscan" id="btn-scan-item" type="button" aria-label="바코드 스캔" title="바코드 스캔">
               <svg class="ic"><use href="#i-barcode"/></svg><span class="txt">스캔</span>
             </button>
+            <button class="miniscan labelmini" id="btn-label-item" type="button" aria-label="라벨 촬영 (품명·용량)" title="라벨 촬영 — 라벨을 찍으면 품명·규격·원산지·소비기한을 채웁니다">🏷️</button>
           </div>
         </div>
         <div class="field">
@@ -1066,6 +1084,14 @@ body.locked .authgate{display:block}
           <select class="inp2" id="fi-unit">
             <option>봉</option><option>박스</option><option>개</option>
           </select>
+        </div>
+        <div class="field">
+          <label class="lbl" for="fi-origin">원산지</label>
+          <input class="inp2" id="fi-origin" type="text" placeholder="예) 러시아" autocomplete="off">
+        </div>
+        <div class="field">
+          <label class="lbl" for="fi-expiry">소비기한</label>
+          <input class="inp2" id="fi-expiry" type="date">
         </div>
       </div>
       <p class="note">기본 품목은 엑셀(바코드 정리본)에서 들어온 828개입니다. ‘행사’ 표시는 품명에 행사가 붙은 품목이고, 카테고리를 ‘행사상품’으로 고르면 모아서 볼 수 있습니다.</p>
@@ -3517,6 +3543,8 @@ function syncSelfHeal(u, pw, force){
       var bits = [];
       if(it.spec) bits.push(esc(it.spec));
       if(it.cat) bits.push(esc(it.cat));
+      if(it.origin) bits.push(esc(it.origin));
+      if(it.expiry) bits.push('~' + esc(it.expiry));
       if(it.promo) bits.push('행사');
       bits.push(esc(it.unit));
       if(it.barcode) bits.push('<span style="font-variant-numeric:tabular-nums">' + esc(it.barcode) + '</span>');
@@ -3538,6 +3566,8 @@ function syncSelfHeal(u, pw, force){
     G.editingItemId = null;
     $('#fi-name').value = ''; $('#fi-spec').value = ''; $('#fi-barcode').value = '';
     $('#fi-cat').value = '기타'; $('#fi-unit').value = '봉';
+    if($('#fi-origin')) $('#fi-origin').value = '';
+    if($('#fi-expiry')) $('#fi-expiry').value = '';
     $('#item-form-title').textContent = '새 품목 추가';
     $('#item-save-label').textContent = '품목 추가';
     $('#btn-item-cancel').style.display = 'none';
@@ -3551,6 +3581,8 @@ function syncSelfHeal(u, pw, force){
     $('#fi-barcode').value = it.barcode || '';
     $('#fi-cat').value = it.cat || '기타';
     $('#fi-unit').value = it.unit || '봉';
+    if($('#fi-origin')) $('#fi-origin').value = it.origin || '';
+    if($('#fi-expiry')) $('#fi-expiry').value = it.expiry || '';
     $('#item-form-title').textContent = '품목 수정';
     $('#item-save-label').textContent = '수정 저장';
     $('#btn-item-cancel').style.display = 'inline-block';
@@ -3566,7 +3598,9 @@ function syncSelfHeal(u, pw, force){
       spec: $('#fi-spec').value.trim(),
       barcode: $('#fi-barcode').value.trim(),
       cat: $('#fi-cat').value,
-      unit: $('#fi-unit').value
+      unit: $('#fi-unit').value,
+      origin: $('#fi-origin') ? $('#fi-origin').value.trim() : '',
+      expiry: $('#fi-expiry') ? ($('#fi-expiry').value || '') : ''
     };
     // 같은 바코드를 여러 품목이 함께 써도 된다 — 가격이 내장된 2… 바코드는 여러 상품이 같은 번호를 쓴다.
     // 저장을 막지 않고, 몇 개가 같이 쓰는지만 알려 준다(스캔할 때 후보에서 1탭으로 고름).
@@ -3582,6 +3616,7 @@ function syncSelfHeal(u, pw, force){
       if(it){
         it.name = data.name; it.spec = data.spec; it.barcode = data.barcode;
         it.cat = data.cat; it.unit = data.unit;
+        it.origin = data.origin; it.expiry = data.expiry;
         if(G.cart[it.id]) G.cart[it.id].unit = G.cart[it.id].unit || data.unit;
         if(G.cart[retKey(it.id)]) G.cart[retKey(it.id)].unit = G.cart[retKey(it.id)].unit || data.unit;
       }
@@ -5178,6 +5213,69 @@ function syncSelfHeal(u, pw, force){
     setTimeout(function(){ var n = bcEl('fi-name'); if(n) n.focus(); }, 240);
   }
 
+  /* ---------------- 🏷️ 라벨 촬영 (ML Kit · 무료 OCR) ----------------
+     기존 📷 바코드 스캔과 별도 — 흰색 스티커 라벨을 찍어 품명·규격(용량)·원산지·소비기한·바코드를 읽어
+     기존 품목과 자동 매칭하고, 없으면 새 품목 폼에 채운다. */
+  function labelNormName(s){ return String(s||'').replace(/\s+/g,'').replace(/[()\[\]{}·,.\-_\/]/g,'').toLowerCase(); }
+  function labelFindItem(o){
+    if(!o) return null;
+    var bc = bcDigits(o.barcode || '');
+    if(bc.length >= 8){
+      var cand = bcCandidates(bc);
+      if(cand.exact.length === 1) return cand.exact[0];
+      if(!cand.exact.length && cand.group.length === 1) return cand.group[0];
+    }
+    var nm = labelNormName(o.name || '');
+    if(nm.length >= 2){
+      for(var i=0;i<G.items.length;i++){ if(labelNormName(G.items[i].name) === nm) return G.items[i]; }
+      for(var j=0;j<G.items.length;j++){
+        var a = labelNormName(G.items[j].name);
+        if(a.length >= 3 && (a.indexOf(nm) >= 0 || nm.indexOf(a) >= 0)) return G.items[j];
+      }
+    }
+    return null;
+  }
+  function labelMatchText(o){
+    var it = labelFindItem(o);
+    if(!it) return null;
+    return { name: it.name, label: '기존 품목과 일치: ' + it.name + (it.spec ? ' (' + it.spec + ')' : '') + ' · 이 품목에 담습니다' };
+  }
+  function labelApplyItemForm(o){
+    if(!o) return;
+    if(o.name) $('#fi-name').value = o.name;
+    if(o.capacity) $('#fi-spec').value = o.capacity;
+    if(o.barcode) $('#fi-barcode').value = o.barcode;
+    if(o.origin) $('#fi-origin').value = o.origin;
+    if(o.expiry) $('#fi-expiry').value = o.expiry;
+    toast('라벨에서 읽은 값으로 채웠습니다 · 확인하고 저장하세요');
+    setTimeout(function(){ var n = $('#fi-name'); if(n && n.scrollIntoView) n.scrollIntoView({ block:'center', behavior:'smooth' }); }, 60);
+  }
+  function labelScanForCatalog(){
+    if(!G.storeId){ toast('거래처를 먼저 선택해 주세요', true); return; }
+    KdwLabelScan.scan({ match: labelMatchText }, function(o){
+      if(!o) return;
+      var it = labelFindItem(o);
+      if(it){
+        var qty = bcAddItem(it);
+        renderCatalog(); renderBar(); renderPills();
+        var line = G.cart[it.id] || {};
+        toast('🏷️ ' + bcItemLabel(it) + ' 담았습니다 · 현재 ' + qty + (line.unit || it.unit || '봉'));
+        return;
+      }
+      /* 이 거래처에 없는 품목 → 품목 관리 창의 새 품목 폼에 읽은 값을 채워 연다 */
+      resetItemForm();
+      openSheet('modal-items');
+      labelApplyItemForm(o);
+    });
+  }
+  function labelScanForItemForm(){
+    if(!G.storeId){ toast('거래처를 먼저 선택해 주세요', true); return; }
+    KdwLabelScan.scan({ match: labelMatchText }, function(o){
+      if(!o) return;
+      labelApplyItemForm(o);
+    });
+  }
+
   /* 사진 한 장에서 바코드 찾기 — BarcodeDetector 가 있으면 그것으로, 없으면 ZXing 으로.
      사진이 돌아가 있을 수 있어 0/90/270/180도로 돌려 가며 한 번씩 본다. */
   function bcDetectImage(det, img){
@@ -6126,6 +6224,9 @@ function syncSelfHeal(u, pw, force){
       if(!G.storeId){ toast('거래처를 먼저 선택해 주세요', true); return; }
       bcOpen('item');
     });
+    // 🏷️ 라벨 촬영 — 바코드 스캔과 별도 버튼 (품명·용량·소비기한)
+    if($('#btn-label-catalog')) $('#btn-label-catalog').addEventListener('click', labelScanForCatalog);
+    if($('#btn-label-item')) $('#btn-label-item').addEventListener('click', labelScanForItemForm);
     $('#bc-file').addEventListener('change', function(){
       var f = this.files && this.files[0];
       this.value = '';
