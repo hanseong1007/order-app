@@ -153,6 +153,7 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.5}
 }
 .searchcls.on{display:grid}
 .searchcls svg.ic{width:15px;height:15px}
+input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .pills{display:flex;flex-wrap:wrap;gap:6px;padding:1px 0 3px}
 .pills::-webkit-scrollbar{display:none}
 .pill{
@@ -427,6 +428,11 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.5}
 .itemrow .nm{font-size:14px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .itemrow .mt{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;display:flex;gap:6px;flex-wrap:wrap}
 .itemrow .acts{display:flex;gap:6px;flex:0 0 auto}
+/* 품목 관리 검색 */
+.itsearch{display:flex;flex-direction:column;gap:5px;margin:0 0 6px}
+.itsearch .search{min-height:44px;font-size:14px}
+.itsearch-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.itsearch-meta b{color:var(--brand-dark);font-weight:800}
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .formgrid .full{grid-column:1 / -1}
 .inp2{
@@ -1049,6 +1055,18 @@ body.locked .authgate{display:block}
       <button class="closex" type="button" data-close="modal-items" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <div class="panel-body">
+      <div class="itsearch" id="item-search-box">
+        <div class="searchwrap">
+          <svg class="ic"><use href="#i-search"/></svg>
+          <input class="search" id="item-search" type="search" placeholder="품명 · 규격 · 바코드 · 초성 검색" aria-label="품목 검색" autocomplete="off" enterkeyhint="search">
+          <button class="searchcls" id="item-search-clear" type="button" aria-label="검색 지우기">
+            <svg class="ic"><use href="#i-x"/></svg>
+          </button>
+        </div>
+        <div class="itsearch-meta">
+          <span id="item-search-count" aria-live="polite">전체 0개</span>
+        </div>
+      </div>
       <div id="item-rows"></div>
       <div class="divider"></div>
       <div class="blockhead">
@@ -2448,6 +2466,7 @@ function syncSelfHeal(u, pw, force){
     date: '',
     tab: 'catalog',
     search: '',
+    itemSearch: '',     // 품목 관리 창 검색어
     cat: '전체',
     onlyOrdered: false,   // '담긴 품목만' 보기
     limit: 60,
@@ -2514,7 +2533,8 @@ function syncSelfHeal(u, pw, force){
       return {
         id: uid('it'),
         name: it.name || '', spec: it.spec || '', barcode: it.barcode || '',
-        cat: it.cat || '기타', unit: it.unit || '봉', sample: !!it.sample, promo: !!it.promo
+        cat: it.cat || '기타', unit: it.unit || '봉', sample: !!it.sample, promo: !!it.promo,
+        origin: it.origin || '', expiry: it.expiry || ''
       };
     });
   }
@@ -2731,7 +2751,8 @@ function syncSelfHeal(u, pw, force){
           keep.push({
             id: uid('it'), name: it.name, spec: it.spec || '', barcode: it.barcode || '',
             cat: it.cat === '행사상품' ? '기타' : (it.cat || '기타'),
-            unit: it.unit || '봉', sample: false, promo: !!it.promo || it.cat === '행사상품'
+            unit: it.unit || '봉', sample: false, promo: !!it.promo || it.cat === '행사상품',
+            origin: it.origin || '', expiry: it.expiry || ''
           });
         });
         map[sid0] = mergeDefaultInto(keep).list;
@@ -2750,7 +2771,8 @@ function syncSelfHeal(u, pw, force){
           name: it.name || '', spec: it.spec || '', barcode: it.barcode || '',
           cat: it.cat === '행사상품' ? '기타' : (it.cat || '기타'),
           unit: it.unit || '봉', sample: !!it.sample,
-          promo: !!it.promo || it.cat === '행사상품'
+          promo: !!it.promo || it.cat === '행사상품',
+          origin: it.origin || '', expiry: it.expiry || ''
         };
       });
     }
@@ -3528,18 +3550,56 @@ function syncSelfHeal(u, pw, force){
   }
 
   /* ---------------- items management ---------------- */
+  /* 초성 검색 — 품목 관리 창에서 품명·규격·바코드·원산지·카테고리까지 찾는다 */
+  var ITEM_CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  function itemNormSearch(s){ return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase(); }
+  function itemChosung(str){
+    var out = '';
+    for(var i = 0; i < str.length; i++){
+      var c = str.charCodeAt(i);
+      if(c >= 0xAC00 && c <= 0xD7A3) out += ITEM_CHO[Math.floor((c - 0xAC00) / 588)];
+      else out += str.charAt(i);
+    }
+    return out;
+  }
+  function itemMatchQuery(it, q){
+    var n = itemNormSearch(q);
+    if(!n) return true;
+    var vals = [it.name, it.spec, it.barcode, it.origin, it.cat, it.expiry];
+    for(var i = 0; i < vals.length; i++){
+      var v = String(vals[i] == null ? '' : vals[i]);
+      if(!v) continue;
+      if(itemNormSearch(v).indexOf(n) >= 0) return true;
+      if(itemNormSearch(itemChosung(v)).indexOf(n) >= 0) return true;
+    }
+    return false;
+  }
+  function resetItemSearch(){
+    G.itemSearch = '';
+    var inp = $('#item-search'); if(inp) inp.value = '';
+    var clr = $('#item-search-clear'); if(clr) clr.classList.remove('on');
+  }
   function renderItemRows(){
     var box = $('#item-rows');
+    var cnt = $('#item-search-count');
     var nm = storeName();
+    var total = G.items.length;
+    var q = String(G.itemSearch || '').trim();
+    var list = q ? G.items.filter(function(it){ return itemMatchQuery(it, q); }) : G.items;
+    if(cnt) cnt.textContent = q ? ('검색 결과 ' + list.length + '개 / 전체 ' + total + '개') : ('전체 ' + total + '개');
     if(!nm){
       box.innerHTML = '<p class="note" style="margin:0">거래처를 먼저 선택해 주세요.</p>';
       return;
     }
-    if(!G.items.length){
+    if(!total){
       box.innerHTML = '<div class="empty">' + esc(nm) + '에는 아직 품목이 없습니다.<br>아래에서 새 품목을 넣거나, 다른 거래처 품목을 복사해 오세요.</div>';
       return;
     }
-    box.innerHTML = G.items.map(function(it){
+    if(!list.length){
+      box.innerHTML = '<div class="empty">‘' + esc(q) + '’에 맞는 품목이 없습니다.<br>다른 검색어로 찾거나 아래에서 새 품목을 추가하세요.</div>';
+      return;
+    }
+    box.innerHTML = list.map(function(it){
       var bits = [];
       if(it.spec) bits.push(esc(it.spec));
       if(it.cat) bits.push(esc(it.cat));
@@ -3652,6 +3712,7 @@ function syncSelfHeal(u, pw, force){
     }
     syncItems();
     G.onlyOrdered = false;   // 거래처를 바꾸면 전체 품목부터 보여 준다
+    resetItemSearch();       // 거래처가 바뀌면 품목 관리 검색어도 비운다
     if(G.rmode) setRetMode(false, true);   // 다른 거래처에 반품이 섞이지 않게 발주 모드로
     renderStoreSelect();
     renderPills();
@@ -3697,7 +3758,8 @@ function syncSelfHeal(u, pw, force){
       if(dup){ skipped++; return; }
       dst.push({
         id: uid('it'), name: it.name, spec: it.spec || '', barcode: it.barcode || '',
-        cat: it.cat || '기타', unit: it.unit || '봉', sample: !!it.sample
+        cat: it.cat || '기타', unit: it.unit || '봉', sample: !!it.sample,
+        origin: it.origin || '', expiry: it.expiry || ''
       });
       added++;
     });
@@ -5146,6 +5208,8 @@ function syncSelfHeal(u, pw, force){
       $('#fi-barcode').value = o.barcode || e.code;
       $('#fi-cat').value = o.cat || '기타';
       $('#fi-unit').value = o.unit || '봉';
+      if($('#fi-origin')) $('#fi-origin').value = o.origin || '';
+      if($('#fi-expiry')) $('#fi-expiry').value = o.expiry || '';
       closeSheet('modal-barcode');
       toast('정보를 채웠습니다 · 저장을 누르면 이 거래처 품목이 됩니다');
       setTimeout(function(){ var n = $('#fi-name'); if(n) n.focus(); }, 220);
@@ -5153,7 +5217,8 @@ function syncSelfHeal(u, pw, force){
     }
     var copy = {
       id: uid('it'), name: o.name || '', spec: o.spec || '', barcode: o.barcode || e.code,
-      cat: o.cat || '기타', unit: o.unit || '봉', sample: false
+      cat: o.cat || '기타', unit: o.unit || '봉', sample: false,
+      origin: o.origin || '', expiry: o.expiry || ''
     };
     G.items.push(copy);
     saveItems();
@@ -5521,7 +5586,7 @@ function syncSelfHeal(u, pw, force){
     document.body.style.overflow = 'hidden';
     document.body.classList.add('sheet-open');
     if(id === 'modal-stores') renderStoreRows();
-    if(id === 'modal-items'){ renderItemsHeader(); renderCopySelect(); renderItemRows(); }
+    if(id === 'modal-items'){ resetItemSearch(); renderItemsHeader(); renderCopySelect(); renderItemRows(); }
     if(id === 'modal-history') renderHistory();
     if(id === 'modal-settings'){
       $('#set-key').value = storedGemKey(); renderKeyState(); renderStorageInfo(); renderAccount();
@@ -6113,6 +6178,20 @@ function syncSelfHeal(u, pw, force){
       if(ed){ editItem(ed.getAttribute('data-iedit')); return; }
       var dl = e.target.closest('[data-idel]');
       if(dl){ deleteItem(dl.getAttribute('data-idel')); return; }
+    });
+    $('#item-search').addEventListener('input', function(){
+      G.itemSearch = this.value;
+      var clr = $('#item-search-clear');
+      if(clr) clr.classList.toggle('on', !!this.value);
+      renderItemRows();
+    });
+    $('#item-search-clear').addEventListener('click', function(){
+      var inp = $('#item-search');
+      if(inp) inp.value = '';
+      G.itemSearch = '';
+      this.classList.remove('on');
+      renderItemRows();
+      if(inp) inp.focus();
     });
     $('#btn-item-save').addEventListener('click', function(){ saveItemForm(false); });
     $('#btn-item-cancel').addEventListener('click', function(){ resetItemForm(); });
