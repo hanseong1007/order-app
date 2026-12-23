@@ -1,5 +1,6 @@
-/*! KdwLabelScan v1.0.0 — 경덕농수산 공용 「🏷️ 라벨 촬영 (품명·용량)」 모듈
- *  발주화면(order-app) · 창고재고(warehouse-wms) · 원물정보(raw-material) 세 앱이 같은 파일을 쓴다.
+/*! KdwLabelScan v1.1.0 — 경덕농수산 공용 「🏷️ 라벨 촬영 (품명·용량)」 모듈
+ *  발주화면(order-app) · 창고재고(warehouse-wms) · 원물정보(raw-material) · 생산일지(production-log) 네 앱이 같은 파일을 쓴다.
+ *  2026-12-23: 가운데 가이드 네모를 가로로 넓던 모양에서 세로로 긴 7:10 직사각형(가로 62%·세로 66%)으로 90° 회전.
  *
  *  ▸ APK 안(네이티브 Google ML Kit)
  *      window.KdwApp.scanLabel(콜백이름) 을 부르면 앱의 네이티브 라벨 촬영 화면(가운데 흰 가이드 네모)이 열리고,
@@ -25,7 +26,7 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var SCRIPT_BASE = (function () {
     try {
       var s = document.currentScript;
@@ -398,13 +399,15 @@
     '.kdls-body{padding:12px 14px}' +
     '.kdls-stage{position:relative;background:#0a120e;border-radius:14px;overflow:hidden;aspect-ratio:3/4;max-height:58vh;margin:0 auto;width:100%;min-height:220px}' +
     '.kdls-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}' +
-    '.kdls-guide{position:absolute;left:8%;right:8%;top:27%;bottom:30%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.5);pointer-events:none;box-sizing:border-box}' +
+    /* 가이드 네모 — 세로로 긴 7:10 직사각형(무대 3:4 안에서 가로 62%·세로 66%), 화면 가운데.
+       APK 네이티브 LabelScanActivity 의 GUIDE_L/T/R/B(0.19/0.17/0.81/0.83)와 같은 비율. */
+    '.kdls-guide{position:absolute;left:19%;right:19%;top:17%;bottom:17%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.5);pointer-events:none;box-sizing:border-box}' +
     '.kdls-guide i{position:absolute;width:20px;height:20px;border:4px solid #4fe0b4;border-radius:5px;box-sizing:border-box}' +
     '.kdls-guide i:nth-child(1){left:-5px;top:-5px;border-right:0;border-bottom:0}' +
     '.kdls-guide i:nth-child(2){right:-5px;top:-5px;border-left:0;border-bottom:0}' +
     '.kdls-guide i:nth-child(3){left:-5px;bottom:-5px;border-right:0;border-top:0}' +
     '.kdls-guide i:nth-child(4){right:-5px;bottom:-5px;border-left:0;border-top:0}' +
-    '.kdls-guide span{position:absolute;left:50%;transform:translateX(-50%);top:-27px;white-space:nowrap;background:#fff;color:#15231c;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;max-width:96%;overflow:hidden;text-overflow:ellipsis}' +
+    '.kdls-guide span{position:absolute;left:50%;transform:translateX(-50%);top:-27px;white-space:nowrap;background:#fff;color:#15231c;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;max-width:none;overflow:hidden;text-overflow:ellipsis}' +
     '.kdls-fb{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:12.5px;line-height:1.5;padding:16px}' +
     '.kdls-stage.off video,.kdls-stage.off .kdls-guide{display:none}' +
     '.kdls-stage.off .kdls-fb{display:flex}' +
@@ -549,7 +552,7 @@
       var ar = bw / bh;
       if (area < N * 0.015) continue;                 /* 너무 작은 흰 점은 무시 */
       if (fill < 0.42) continue;                      /* 네모꼴이 아님 */
-      if (ar < 0.55 || ar > 6) continue;              /* 라벨 모양(가로로 긴 네모) */
+      if (ar < 0.35 || ar > 6) continue;              /* 라벨 모양(세로로 긴 네모 0.35~ · 가로로 긴 네모 ~6) */
       if (bw < W * 0.18) continue;
       if (wcount / area < 0.30) continue;             /* 실제 흰 픽셀이 너무 적으면 배경 하이라이트 */
       if (!best || area > best.area) best = { minx: minx, miny: miny, maxx: maxx, maxy: maxy, area: area };
@@ -962,7 +965,7 @@
         '<div class="kdls-body">' +
           '<div class="kdls-stage" data-kdls="stage">' +
             '<video data-kdls="video" playsinline muted autoplay aria-label="라벨 카메라 화면"></video>' +
-            '<div class="kdls-guide" data-kdls="guide" aria-hidden="true"><i></i><i></i><i></i><i></i><span>흰색 스티커 라벨을 네모 안에 맞춰 주세요</span></div>' +
+            '<div class="kdls-guide" data-kdls="guide" aria-hidden="true"><i></i><i></i><i></i><i></i><span>흰색 스티커 라벨을 세로 네모 안에 맞춰 주세요</span></div>' +
             '<div class="kdls-fb" data-kdls="fb">카메라를 켜는 중…</div>' +
             '<div class="kdls-pill" data-kdls="pill"></div>' +
             '<div class="kdls-proc" data-kdls="proc" hidden><div class="kdls-spin"></div><span data-kdls="procmsg">라벨을 읽는 중…</span></div>' +
@@ -973,7 +976,7 @@
             '<label class="kdls-btn" for="kdls-file">🖼️ 사진 선택</label>' +
             '<input id="kdls-file" type="file" accept="image/*" data-kdls="file" hidden>' +
           '</div>' +
-          '<p class="kdls-note">흰색 스티커 라벨을 네모 안에 맞춘 뒤 [📸 촬영]을 누르세요. 카메라가 안 되면 [🖼️ 사진 선택]으로 앨범·파일에서 고르면 됩니다. 글자 인식은 이 기기 안에서만 하고 사진은 어디로도 보내지 않습니다.</p>' +
+          '<p class="kdls-note">흰색 스티커 라벨을 세로 네모 안에 맞춘 뒤 [📸 촬영]을 누르세요. 카메라가 안 되면 [🖼️ 사진 선택]으로 앨범·파일에서 고르면 됩니다. 글자 인식은 이 기기 안에서만 하고 사진은 어디로도 보내지 않습니다.</p>' +
         '</div>' +
       '</div>';
     document.body.appendChild(root);
@@ -1029,7 +1032,7 @@
           try { video.srcObject = s; } catch (e) {}
           var pr = video.play(); if (pr && pr.catch) pr.catch(function () {});
           shotBtn.disabled = false;
-          msg.textContent = '흰색 스티커 라벨을 네모 안에 맞추고 [📸 촬영]을 누르세요.';
+          msg.textContent = '흰색 스티커 라벨을 세로 네모 안에 맞추고 [📸 촬영]을 누르세요.';
         }, function (err) {
           var n = (err && err.name) || '';
           var t = '카메라를 열지 못했습니다.';
